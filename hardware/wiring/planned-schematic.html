@@ -1,0 +1,224 @@
+<title>Rig Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a wiring sheet for the bench
+   IDEA an engineering datasheet: one schematic plate, then the breadboard detail
+   PICTURE the full schematic, every pin and every part that arrived
+   COLOUR white, ink, cobalt strip; wire colours by voltage (red 5 V power, orange 5 V signal, blue 3.3 V signal, violet 3.3 V power, green sensor)
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT title strip, schematic full width, then DIP pinout beside the ground star, then parts tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e7eaf3);--mute:light-dark(#4a5163,#a3abc0);--cobalt:light-dark(#1240e0,#7b96ff);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#cfd6ea,#2a3250);--box:light-dark(#ffffff,#0f1426);--p5:light-dark(#d0021b,#ff5a6a);--s5:light-dark(#e8590c,#ff9a4d);--v33:light-dark(#7b3fe4,#b18cff);--sen:light-dark(#0a8f5a,#3fd394)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cobalt);color:#fff;padding-block:28px}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:24px;margin-bottom:12px}
+.strip p{margin:10px 0 0;max-width:68ch;opacity:.92}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:26px;height:4px;border-radius:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+.scroll svg{display:block;min-width:1100px;width:100%;height:auto}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .sm{font-size:13px;fill:var(--mute)}
+svg .b{font-weight:600}
+svg .hd{font:600 15px "Space Grotesk",sans-serif}
+svg .h{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .w{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+svg .p5{stroke:var(--p5)} svg .s5{stroke:var(--s5)} svg .s3{stroke:var(--cobalt)} svg .v33{stroke:var(--v33)} svg .sen{stroke:var(--sen)} svg .g{stroke:var(--ink)}
+svg .dash{stroke-dasharray:6 5}
+svg .part{fill:var(--box);stroke:var(--ink);stroke-width:1.6}
+svg .frame{fill:var(--zone)}
+svg .dot{fill:var(--ink)}
+svg .gnd line{stroke:var(--ink);stroke-width:2}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td:nth-child(2){white-space:nowrap}
+.note{background:var(--zone);border-left:4px solid var(--s5);padding:14px 18px;border-radius:0 6px 6px 0}
+.note ul{margin:6px 0 0;padding-left:20px}
+.note li{margin:4px 0}
+ol.star{margin:0;padding-left:22px}
+ol.star li{margin:5px 0}
+code{font-size:.92em}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}}
+</style>
+
+<header class="band strip"><div class="wrap">
+<h1>Rig wiring</h1>
+<p>Wiring for the parts that arrived on 19 and 20 Nov (the Go Tronic order and the SN74AHCT125N lot). The Teensy stays on USB, the servos run from their own 5 V supply, and every ground goes to one star point. Follows the install plan in <code>docs/progress-notes.md</code> and PROJECT.md §2.6–2.8.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<div class="legend">
+<span><i style="background:var(--p5)"></i>+5 V servo power</span>
+<span><i style="background:var(--s5)"></i>5 V servo signal</span>
+<span><i style="background:var(--cobalt)"></i>3.3 V Teensy signal</span>
+<span><i style="background:var(--v33)"></i>3.3 V</span>
+<span><i style="background:var(--sen)"></i>sensor</span>
+<span><i style="background:var(--ink)"></i>ground (each ⏚ is a separate wire to the star point)</span>
+<span><i style="background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 11px)"></i>proposed, or still to buy</span>
+</div>
+<div class="scroll"><svg id="sch" viewBox="0 0 1340 900" role="img" aria-label="Schematic: Teensy 4.1 through a 74AHCT125 to four servos, 5 V supply with capacitors, piezo, FSR and photodiode sensor circuits"></svg></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>74AHCT125 on the breadboard (top view)</h2>
+<div class="scroll" style="border:0"><svg id="dip" viewBox="0 0 560 370" role="img" aria-label="SN74AHCT125N DIP-14 pinout with connections" style="min-width:480px"></svg></div>
+</div>
+<div>
+<h2>Ground star: one terminal, separate leads</h2>
+<p style="margin-top:0">Each ⏚ in the drawing is its own wire to a single screw terminal. Don't daisy-chain grounds: servo current flowing through the Teensy's ground lead moves the 0 V that the chip and the servos read the pulses against.</p>
+<ol class="star">
+<li>Supply − terminal</li>
+<li>Teensy GND pin</li>
+<li>74AHCT125 pin 7, the four /OE pins, the four 10 kΩ pulldowns and the chip's 100 nF</li>
+<li>Down arm: both servo brown leads, plus its 1000 µF (stripe side) and 100 nF</li>
+<li>Top arm: same as the down arm</li>
+<li>Sensors: piezo, 1 MΩ, lower BAT85, FSR and photodiode 10 kΩ. These can go to the Teensy GND pin instead, which keeps them off the servo current.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Where each new part goes</h2>
+<table class="stack">
+<thead><tr><th>Part</th><th>Qty</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td data-l="Part">SN74AHCT125N</td><td data-l="Qty">5</td><td data-l="Goes to">One on the board, four spares. Run the arrival test from <code>hardware/BOM.md</code> on two chips first.</td></tr>
+<tr><td data-l="Part">1000 µF 25 V low-ESR</td><td data-l="Qty">2</td><td data-l="Goes to">One across + and − at each arm's servo connectors. The stripe marks the minus leg.</td></tr>
+<tr><td data-l="Part">1000 µF 50 V low-ESR</td><td data-l="Qty">2</td><td data-l="Goes to">Spares. Electrically they work the same, they're just larger.</td></tr>
+<tr><td data-l="Part">100 nF ceramic</td><td data-l="Qty">1</td><td data-l="Goes to">Across chip pins 14 and 7. You need two more for the arms.</td></tr>
+<tr><td data-l="Part">BAT85 Schottky</td><td data-l="Qty">10</td><td data-l="Goes to">Two per piezo channel, so four are used.</td></tr>
+<tr><td data-l="Part">Piezo disc DP024, 20 mm</td><td data-l="Qty">5</td><td data-l="Goes to">One at each arm tip, three spares.</td></tr>
+<tr><td data-l="Part">10 kΩ</td><td data-l="Qty">10</td><td data-l="Goes to">Four input pulldowns, the FSR divider and the TEPT4400 load.</td></tr>
+<tr><td data-l="Part">1 kΩ</td><td data-l="Qty">10</td><td data-l="Goes to">Four servo outputs (move your existing ones there) and two in the piezo path (proposed).</td></tr>
+<tr><td data-l="Part">22 kΩ, 47 kΩ, 100 kΩ</td><td data-l="Qty">10 each</td><td data-l="Goes to">Not in the drawing. If the FSR's swing is too small with 10 kΩ, try 22 kΩ or 47 kΩ as the FSR divider resistor.</td></tr>
+<tr><td data-l="Part">DS7 3 mm tip</td><td data-l="Qty">1</td><td data-l="Goes to">For the soldering iron, not part of the wiring.</td></tr>
+</tbody></table>
+</div>
+<div class="note">
+<h2>Check before you wire</h2>
+<ul>
+<li><b>Only one 100 nF arrived.</b> The plan needs three (one at the chip, one per arm). Put this one at the chip until more arrive.</li>
+<li><b>Record the supply's make and rating</b> in <code>hardware/BOM.md</code>. It's still unticked there, and <code>servo-characterisation.md</code> leaves the supply voltage blank.</li>
+<li><b>Sensor pins 14, 15 and 16 are my proposal.</b> PROJECT.md §2.8 has no sensor pins yet. All three can read analogue values and take interrupts, so the piezo, the FSR and the photodiode all work on them. They're also clear of the PWM pins (2, 3, 6, 9), I²C (18, 19) and the LED (13).</li>
+<li><b>The 1 kΩ in series in the piezo path is a proposal,</b> not part of §2.7. If a fast spike gets past a BAT85, it limits the current into the Teensy pin. You already have the resistors.</li>
+<li><b>Logic analyser:</b> check its input limit before probing the 5 V outputs. If it only takes 3.3 V, probe the chip inputs instead.</li>
+<li><b>PCA9685 is reserved and not wired yet.</b> When the vibration motors arrive, it connects SDA to pin 18, SCL to pin 19, VCC to 3.3 V and GND to the star. The motors also need driver transistors, which aren't bought.</li>
+<li>Servo extension leads and screw terminals are still unticked in the BOM.</li>
+</ul>
+</div>
+</div></section>
+
+<script>
+{
+const S=[];const add=s=>S.push(s);
+const P=pts=>pts.map(p=>p.join(',')).join(' ');
+const W=(pts,c)=>add(`<polyline class="w ${c}" points="${P(pts)}"/>`);
+const dot=(x,y)=>add(`<circle class="dot" cx="${x}" cy="${y}" r="3.6"/>`);
+const T=(x,y,t,c='',a='start')=>add(`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`);
+const gnd=(x,y)=>add(`<g class="gnd"><line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}"/><line x1="${x-10}" y1="${y+8}" x2="${x+10}" y2="${y+8}"/><line x1="${x-6}" y1="${y+12}" x2="${x+6}" y2="${y+12}"/><line x1="${x-2}" y1="${y+16}" x2="${x+2}" y2="${y+16}"/></g>`);
+const flag=(x,y,t,c)=>{add(`<line class="w ${c}" x1="${x-10}" y1="${y}" x2="${x+10}" y2="${y}"/>`);T(x,y-7,t,'sm b','middle')};
+// resistor, IEC box; vertical or horizontal
+const resV=(x,y1,y2,lab,c,d='')=>{const m=(y1+y2)/2;W([[x,y1],[x,m-16]],c);W([[x,m+16],[x,y2]],c);add(`<rect class="part ${d}" x="${x-6}" y="${m-16}" width="12" height="32"/>`);T(x+12,m+5,lab,'sm')};
+const resH=(x1,x2,y,lab,c,d='')=>{const m=(x1+x2)/2;W([[x1,y],[m-16,y]],c+' '+d);W([[m+16,y],[x2,y]],c+' '+d);add(`<rect class="part ${d}" x="${m-16}" y="${y-6}" width="32" height="12"/>`);T(m,y-12,lab,'sm h','middle')};
+// capacitor; polar = electrolytic, curved minus plate
+const capV=(x,y1,y2,lab,c,polar,d='')=>{const m=(y1+y2)/2;W([[x,y1],[x,m-4]],c+' '+d);add(`<line class="w g" x1="${x-11}" y1="${m-4}" x2="${x+11}" y2="${m-4}"/>`);
+ add(polar?`<path class="w g" d="M${x-11} ${m+7} Q${x} ${m+1} ${x+11} ${m+7}"/>`:`<line class="w g" x1="${x-11}" y1="${m+4}" x2="${x+11}" y2="${m+4}"/>`);
+ W([[x,polar?m+4:m+4],[x,y2]],'g '+d);if(polar)T(x-18,m-6,'+','sm b','middle');T(x+16,m+5,lab,'sm')};
+// diode, cathode at top (y1)
+const diodeV=(x,y1,y2,lab,c)=>{const m=(y1+y2)/2;W([[x,y2],[x,m+8]],c);add(`<polygon fill="var(--ink)" points="${x-8},${m+8} ${x+8},${m+8} ${x},${m-6}"/><line class="w g" x1="${x-8}" y1="${m-6}" x2="${x+8}" y2="${m-6}"/>`);W([[x,m-6],[x,y1]],c);T(x+12,m+5,lab,'sm')};
+const piezo=(x,y1,y2,c)=>{const m=(y1+y2)/2;W([[x,y1],[x,m-10]],c);W([[x,m+10],[x,y2]],'g');add(`<line class="w g" x1="${x-12}" y1="${m-10}" x2="${x+12}" y2="${m-10}"/><rect class="part" x="${x-8}" y="${m-6}" width="16" height="12"/><line class="w g" x1="${x-12}" y1="${m+10}" x2="${x+12}" y2="${m+10}"/>`)};
+const box=(x,y,w,h,c='part')=>add(`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`);
+
+// ---- frames
+add(`<rect class="frame" x="866" y="214" width="252" height="178" rx="8"/><rect class="frame" x="866" y="398" width="252" height="176" rx="8"/>`);
+add(`<rect class="frame" x="262" y="574" width="556" height="314" rx="8"/><rect class="frame" x="834" y="574" width="226" height="314" rx="8"/><rect class="frame" x="1076" y="574" width="256" height="314" rx="8"/>`);
+T(876,232,'Down arm · real hand','hd');T(876,416,'Top arm · rubber hand','hd');
+T(806,596,'Contact sensor, option A: piezo (§2.7)','hd','end');T(846,596,'Option B: FSR 402','hd');T(1088,596,'Latency probe','hd');
+
+// ---- host side
+box(40,30,200,60);T(140,56,'Laptop (host)','b','middle');T(140,76,'experiment + noise display','sm','middle');
+box(290,30,300,60);T(440,56,'Noise monitor (beam splitter)','b','middle');T(440,76,'own 5 V / 2 A USB charger, no link to the Teensy','sm','middle');
+W([[240,60],[290,60]],'g');T(265,52,'HDMI','sm h','middle');
+W([[140,90],[140,190]],'g');T(148,140,'USB: power + serial','sm h');
+
+// ---- supply and 5 V rail
+box(700,30,220,60);T(810,56,'5 V supply, ≥ 6 A','b','middle');T(810,76,'record its model in the BOM','sm','middle');
+T(752,104,'+','b','middle');W([[760,90],[760,130]],'p5');dot(760,130);
+W([[920,70],[960,70],[960,82]],'g');gnd(960,82);T(926,62,'−','b');
+W([[500,215],[500,130],[1140,130],[1140,520]],'p5');T(800,122,'+5 V servo rail (never to the Teensy 5 V / VIN)','sm h');
+dot(560,130);capV(560,130,168,'100 nF','p5',false);gnd(560,168);T(508,205,'14 VCC','sm');
+
+// ---- Teensy
+box(40,190,200,650);T(60,218,'Teensy 4.1','hd');
+const tp=[[260,'2','PWM 333 Hz'],[340,'9','PWM 100 Hz'],[440,'3','PWM 333 Hz'],[520,'6','PWM 100 Hz']];
+tp.forEach(([y,n,d])=>{T(228,y-3,'pin '+n,'b','end');T(228,y+14,d,'sm','end')});
+T(228,597,'3.3 V','b','end');T(228,677,'pin 14 (A0)','b','end');T(228,694,'interrupt','sm','end');T(228,787,'pin 15 (A1)','b','end');T(228,804,'interrupt','sm','end');
+T(56,384,'pin 16 (A2): photodiode','sm');T(56,402,'pins 18, 19: PCA9685','sm');T(56,420,'(reserved, not wired)','sm');
+T(140,834,'GND','b','middle');W([[140,840],[140,848]],'g');gnd(140,848);
+
+// ---- 74AHCT125
+box(400,215,200,350);T(500,236,'SN74AHCT125N','b','middle');
+W([[500,565],[500,572]],'g');gnd(500,572);T(508,560,'7 GND','sm');
+const ch=[[260,'2','1A','3','1Y','1','Down PDI-4409MG','proximal · makes the tap','333 Hz'],
+          [340,'5','2A','6','2Y','4','Down ES9257','distal · selects the site','100 Hz'],
+          [440,'9','3A','8','3Y','10','Top PDI-4409MG','proximal · makes the tap','333 Hz'],
+          [520,'12','4A','11','4Y','13','Top ES9257','distal · selects the site','100 Hz']];
+ch.forEach(([y,pa,a,py,yy,oe,name,role,hz])=>{
+ W([[240,y],[400,y]],'s3');dot(330,y);resV(330,y,y+44,'10 kΩ','g');gnd(330,y+44);
+ W([[400,y],[478,y]],'s3');add(`<polygon class="part" points="478,${y-16} 478,${y+16} 512,${y}"/>`);W([[512,y],[600,y]],'s5');
+ T(406,y-7,pa+' · '+a,'sm');T(594,y-7,yy+' · '+py,'sm','end');T(495,y+32,'/OE pin '+oe+' → GND','sm','middle');
+ resH(600,900,y,'1 kΩ','s5');
+ box(900,y-16,180,54);T(912,y-1,name,'b');T(912,y+16,role,'sm');T(912,y+32,hz,'sm');
+ W([[1080,y],[1140,y]],'p5');dot(1140,y);W([[1080,y+22],[1100,y+22]],'g');gnd(1100,y+22);
+});
+[[300],[480]].forEach(([y])=>{dot(1140,y);W([[1140,y],[1190,y],[1270,y]],'p5');dot(1190,y);capV(1190,y,y+50,'1000 µF','p5',true);gnd(1190,y+50);capV(1270,y,y+50,'100 nF','p5 dash',false,'dash');gnd(1270,y+50);});
+
+// ---- piezo channels
+W([[240,600],[290,600]],'v33');T(296,605,'3.3 V → upper clamp diodes','sm');
+[[680,'real-hand tip'],[790,'rubber-hand tip']].forEach(([y,where])=>{
+ resH(240,400,y,'1 kΩ (proposed)','sen','dash');W([[400,y],[700,y]],'sen');
+ dot(440,y);resV(440,y,y+56,'1 MΩ','g');gnd(440,y+56);
+ dot(520,y);diodeV(520,y-52,y,'BAT85','v33');flag(520,y-52,'3.3 V','v33');
+ dot(600,y);diodeV(600,y,y+56,'BAT85','g');gnd(600,y+56);
+ piezo(700,y,y+56,'sen');gnd(700,y+56);T(716,y+24,'piezo','b');T(716,y+41,where,'sm');
+});
+
+// ---- FSR option
+flag(900,632,'3.3 V','v33');resV(900,632,700,'FSR 402','v33');W([[900,700],[900,712]],'sen');dot(900,712);
+W([[900,712],[1048,712]],'sen');T(1048,704,'pin 14 / 15','sm h','end');resV(900,712,780,'10 kΩ','g');gnd(900,780);
+T(846,840,'replaces the piezo on the same pin,','sm');T(846,858,'no clamp needed','sm');
+
+// ---- photodiode
+flag(1130,632,'3.3 V','v33');W([[1130,632],[1130,648]],'v33');
+add(`<circle class="part" cx="1130" cy="666" r="18"/><path class="w g" d="M1100 640 l10 10 m-6 0 h6 v-6 M1092 652 l10 10 m-6 0 h6 v-6"/>`);
+T(1130,671,'C/E','sm','middle');T(1154,670,'TEPT4400','sm');
+W([[1130,684],[1130,712]],'sen');dot(1130,712);W([[1130,712],[1320,712]],'sen');T(1320,704,'pin 16 (A2)','sm h','end');
+resV(1130,712,780,'10 kΩ','g');gnd(1130,780);
+T(1088,840,'collector to 3.3 V, emitter to the pin;','sm');T(1088,858,'for display-latency tests','sm');
+
+document.getElementById('sch').innerHTML=S.join('');
+
+// ---- DIP pinout
+const D=[];const dt=(x,y,t,c='',a='start')=>D.push(`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`);
+D.push(`<rect class="part" x="200" y="20" width="160" height="330" rx="6"/><path class="w g" d="M265 20 a15 15 0 0 0 30 0"/>`);
+const L=[['1','/1OE','GND','g'],['2','1A','← Teensy 2, 10 kΩ to GND','s3'],['3','1Y','→ 1 kΩ → down PDI','s5'],['4','/2OE','GND','g'],['5','2A','← Teensy 9, 10 kΩ to GND','s3'],['6','2Y','→ 1 kΩ → down EMAX','s5'],['7','GND','star point','g']];
+const R=[['14','VCC','+5 V rail, 100 nF to GND','p5'],['13','/4OE','GND','g'],['12','4A','← Teensy 6, 10 kΩ to GND','s3'],['11','4Y','→ 1 kΩ → top EMAX','s5'],['10','/3OE','GND','g'],['9','3A','← Teensy 3, 10 kΩ to GND','s3'],['8','3Y','→ 1 kΩ → top PDI','s5']];
+L.forEach(([n,nm,to,c],i)=>{const y=50+i*44;D.push(`<line class="w ${c}" x1="176" y1="${y}" x2="200" y2="${y}"/>`);dt(208,y+5,n+' '+nm,'b');dt(170,y+5,to,'sm','end')});
+R.forEach(([n,nm,to,c],i)=>{const y=50+i*44;D.push(`<line class="w ${c}" x1="360" y1="${y}" x2="384" y2="${y}"/>`);dt(352,y+5,nm+' '+n,'b','end');dt(390,y+5,to,'sm')});
+document.getElementById('dip').innerHTML=D.join('');
+}
+</script>

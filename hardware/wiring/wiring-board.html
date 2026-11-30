@@ -1,0 +1,276 @@
+<title>Wiring Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bench tool to record the wiring as it is
+   IDEA a breadboard bench: real parts with real pins, wires drawn pin to pin
+   PICTURE the board itself, full width, with parts already placed
+   COLOUR white ground, cobalt strip, wires in their real colours
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT slim title strip, toolbar, board, then the wire list and notes side by side */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e7eaf3);--mute:light-dark(#4a5163,#a3abc0);--cobalt:light-dark(#1240e0,#7b96ff);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#cfd6ea,#2a3250);--box:light-dark(#ffffff,#0f1426);--casing:light-dark(#ffffff,#8a93ad);--grid:light-dark(#e6eaf5,#161d33)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.strip{background:var(--cobalt);color:#fff;padding-block:18px}
+h1{font:600 clamp(28px,4vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.strip p{margin:6px 0 0;opacity:.92;max-width:80ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>b{font-size:14px;color:var(--mute);font-weight:600;margin-right:2px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--box);border:1px solid var(--line);border-radius:6px}
+button,select{min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--cobalt)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cobalt);outline-offset:1px}
+.sw{width:32px;min-height:32px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw[aria-pressed=true]{outline:3px solid var(--cobalt);outline-offset:2px}
+#lab{height:40px;padding:0 10px;width:12em}
+#status{font-size:14px;color:var(--mute);margin-left:auto}
+.board{overflow:auto;border-bottom:1px solid var(--line);height:calc(100svh - 120px);min-height:420px}
+#svg{display:block;width:4000px;height:3400px;touch-action:none;cursor:grab;background-image:radial-gradient(var(--grid) 1.2px,transparent 1.2px);background-size:20px 20px}
+#svg text{font:13px Inter,sans-serif;fill:var(--ink);user-select:none;pointer-events:none}
+#svg .tt{font-weight:600}
+#svg .part rect.body{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#svg .part rect.head{fill:var(--zone)}
+#svg .part.sel rect.body{stroke:var(--cobalt);stroke-width:3}
+#svg .part{cursor:grab}
+#svg line.bar{stroke:var(--mute);stroke-width:1.5}
+#svg .pin{cursor:crosshair;fill:var(--box);stroke:var(--ink);stroke-width:1.6}
+#svg .pin:hover{fill:var(--cobalt)}
+#svg .pin.on{fill:var(--cobalt);stroke:var(--cobalt)}
+#svg .pin.used{fill:var(--ink)}
+#svg path.case{fill:none;stroke:var(--casing);stroke-width:7;stroke-linecap:round}
+#svg path.wire{fill:none;stroke-width:3.5;stroke-linecap:round;pointer-events:none}
+#svg path.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+#svg path.wsel{stroke-dasharray:8 5}
+#svg path.plug{stroke-width:1.5;stroke-dasharray:2 4}
+#plugp label{font-size:14px;display:inline-flex;align-items:center;gap:6px}
+#prow{width:4.5em;height:40px;padding:0 6px}
+.out{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding-block:20px 40px}
+@media(max-width:760px){.out{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 8px}
+textarea{width:100%;min-height:220px;padding:10px;font:14px/1.5 ui-monospace,Consolas,monospace}
+.hint{font-size:14px;color:var(--mute);margin:0 0 8px}
+</style>
+
+<header class="band strip">
+<h1>Wiring board</h1>
+<p>Draw the wiring as it is on your bench now. Click a pin, then another pin, to add a wire. Drag a part by its body to move it. Click a wire or part to select it, then recolour, rename or delete it. Everything saves automatically for Claude to read.</p>
+</header>
+
+<div class="band bar">
+<div class="grp"><b>Add</b><select id="ptype" aria-label="Part to add"></select><button id="add">Add part</button></div>
+<div class="grp" id="cols"><b>Wire</b><select id="kind" aria-label="Wire type"></select></div>
+<div class="grp"><b>Selected</b><input id="lab" aria-label="Label of selected part" placeholder="select a part" disabled><button id="rot" disabled title="Rotate 90° (R)">Rotate ↻</button><button id="del" disabled>Delete</button></div>
+<div class="grp" id="plugp" hidden><b>Plug into</b><select id="pbb" aria-label="Breadboard"></select><label>first row <input id="prow" type="number" min="1" value="1"></label><label><input id="prot" type="checkbox"> turned 180°</label><button id="pgo">Plug in</button><button id="punp">Unplug</button></div>
+<div class="grp"><button id="undo">Undo</button></div>
+<div class="grp"><b>Zoom</b><button id="zo" aria-label="Zoom out">−</button><span id="zl" style="min-width:3.2em;text-align:center;font-size:14px">100%</span><button id="zi" aria-label="Zoom in">+</button><button id="zf">Fit</button><label style="font-size:14px;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="showplug"> Show plugged pins</label></div>
+<div class="grp"><b>Version</b><select id="ver" aria-label="Saved version"><option value="">none saved</option></select><button id="vload">Open</button><button id="vsave">Save as new version</button></div>
+<span id="status" role="status">Loading…</span>
+</div>
+
+<div class="board"><svg id="svg" viewBox="0 0 4000 3400" aria-label="Wiring board"></svg></div>
+
+<div class="band out">
+<div>
+<h2>Wire list</h2>
+<p class="hint">This is what Claude reads. If the status says “not saved”, select all of it and paste it into the chat.</p>
+<textarea id="list" readonly aria-label="Wire list"></textarea>
+</div>
+<div>
+<h2>Notes</h2>
+<p class="hint">Anything the drawing can't show: breadboard rows, which supply you use, what you're not sure about.</p>
+<textarea id="notes" aria-label="Notes" placeholder="e.g. servo grounds go to the breadboard's blue rail, the supply is a phone charger…"></textarea>
+</div>
+</div>
+
+<script>
+{
+const TEENSY_L=['GND','0','1','2','3','4','5','6','7','8','9','10','11','12','3.3V','24','25','26','27','28','29','30','31','32'];
+const TEENSY_R=['VIN','GND','3.3V','23','22','21','20','19','18','17','16','15','14','13','GND','41','40','39','38','37','36','35','34','33'];
+const N=(n,s='')=>Array.from({length:n},(_,i)=>`${i+1}${s}`);
+// breadboard: each row half (a-e or f-j) is one connected strip; rails run the length
+const BB=(n,h)=>['+ rail','− rail',...N(n,' '+h)];
+const DEF={
+ tb4:{t:'Screw terminal 4P',w:120,L:N(4),R:N(4),bar:1},
+ tb12:{t:'Screw terminal 12P',w:120,L:N(12),R:N(12),bar:1},
+ bbfull:{t:'Breadboard 830',w:150,g:14,L:BB(63,'a-e'),R:BB(63,'f-j')},
+ bbhalf:{t:'Breadboard 400',w:150,g:14,L:BB(30,'a-e'),R:BB(30,'f-j')},
+ bbmini:{t:'Breadboard 170',w:150,g:14,L:N(17,' a-e'),R:N(17,' f-j')},
+ teensy:{t:'Teensy 4.1',w:130,L:TEENSY_L,R:TEENSY_R},
+ psu:{t:'5 V supply',w:120,L:[],R:['+5V','GND']},
+ ahct:{t:'74AHCT125',w:130,L:['1 /1OE','2 1A','3 1Y','4 /2OE','5 2A','6 2Y','7 GND'],R:['14 VCC','13 /4OE','12 4A','11 4Y','10 /3OE','9 3A','8 3Y']},
+ servo:{t:'Servo',w:140,L:['signal','+5V','GND'],R:[]},
+ res:{t:'Resistor',w:100,L:['a'],R:['b']},
+ cap:{t:'Capacitor',w:100,L:['+'],R:['− (stripe)']},
+ diode:{t:'Diode',w:100,L:['A'],R:['K (band)']},
+ node:{t:'Junction',w:110,L:['•'],R:['•']},
+ piezo:{t:'Piezo',w:100,L:['red'],R:['black']},
+ fsr:{t:'FSR 402',w:100,L:['1'],R:['2']},
+ photo:{t:'TEPT4400',w:100,L:['C'],R:['E']},
+ pca:{t:'PCA9685',w:120,L:['GND','OE','SCL','SDA','VCC','V+'],R:[]},
+ la:{t:'Logic analyser',w:130,L:['GND','CH0','CH1','CH2','CH3','CH4','CH5','CH6','CH7'],R:[]},
+ other:{t:'Other part',w:110,L:['1','2'],R:['3','4']}
+};
+const COLS=[['red','#e0201b'],['black','#111111'],['brown','#7a4a24'],['orange','#ff7a00'],['yellow','#f2c200'],['white','#f4f4f4'],['blue','#1e5bff'],['green','#14a050'],['purple','#8a3ffc'],['grey','#8a8f99']];
+const START=()=>({parts:[
+ {id:'p1',type:'teensy',x:60,y:40,label:'Teensy 4.1'},
+ {id:'p2',type:'psu',x:520,y:40,label:'5 V supply'},
+ {id:'p3',type:'ahct',x:480,y:220,label:'74AHCT125'},
+ {id:'p4',type:'servo',x:1000,y:120,label:'Down PDI (real, proximal)'},
+ {id:'p5',type:'servo',x:1000,y:260,label:'Down EMAX (real, distal)'},
+ {id:'p6',type:'servo',x:1000,y:400,label:'Top PDI (rubber, proximal)'},
+ {id:'p7',type:'servo',x:1000,y:540,label:'Top EMAX (rubber, distal)'}],wires:[],notes:'',next:8});
+const PLUG='Plugged into breadboard',PLUGGABLE=['teensy','ahct','other'];
+const KINDS=['DuPont M-M','DuPont M-F','DuPont F-F','Solid core jumper','Servo lead / extension','Soldered','Component leg','Other',PLUG];
+let kind=KINDS[0],showPlug=false;
+let st=START(),sel=null,pend=null,col='orange',hist=[],db=null,saveT=null,drag=null;
+const $=id=>document.getElementById(id),svg=$('svg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const hex=n=>(COLS.find(c=>c[0]===n)||COLS[0])[1];
+const part=id=>st.parts.find(p=>p.id===id);
+const size=p=>{const d=DEF[p.type]||DEF.other;return{w:d.w,h:34+Math.max(d.L.length,d.R.length,1)*(d.g||22)}};
+// pin key "p3.L2" = part p3, left side, index 2
+// rotation p.r in 0/90/180/270 degrees, about the part's centre; cos and sin are exact -1, 0 or 1
+const rot=p=>{const a=(p.r||0)*Math.PI/180;return[Math.round(Math.cos(a)),Math.round(Math.sin(a))]};
+const pinPos=k=>{const[pid,s]=k.split('.');const p=part(pid);if(!p)return null;const i=+s.slice(1),side=s[0];const d=DEF[p.type];
+ const{w,h}=size(p),cx=p.x+w/2,cy=p.y+h/2,[c,sn]=rot(p),x=(side==='L'?p.x:p.x+d.w)-cx,y=p.y+40+i*(d.g||22)-cy,dir=side==='L'?-1:1;
+ return{x:cx+x*c-y*sn,y:cy+x*sn+y*c,ux:dir*c,uy:dir*sn,name:(side==='L'?d.L:d.R)[i],p}};
+const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
+
+function render(){
+ const used=new Set(st.wires.flatMap(w=>[w.a,w.b]));let o="";
+ // breadboard holes that a plugged part sits in show that part's pin name
+ const pm={};st.wires.forEach(w=>{if(w.k===PLUG){const q=pinPos(w.a);if(q)pm[w.b]=q.name}});
+ const lab=(p,d,s,i,n)=>d.g?n.split(" ")[0]+(pm[`${p.id}.${s}${i}`]?" ·"+pm[`${p.id}.${s}${i}`]:""):n;
+ st.parts.forEach(p=>{const d=DEF[p.type],{w,h}=size(p);
+  o+=`<g class="part${sel&&sel.k==='p'&&sel.id===p.id?' sel':''}" data-part="${p.id}" transform="rotate(${p.r||0} ${p.x+w/2} ${p.y+h/2})"><rect class="body" x="${p.x}" y="${p.y}" width="${w}" height="${h}" rx="6"/><rect class="head" x="${p.x+1}" y="${p.y+1}" width="${w-2}" height="24" rx="5"/><text class="tt" x="${p.x+8}" y="${p.y+18}">${esc(p.label.length>18?p.label.slice(0,17)+'…':p.label)}</text>`;
+  const g=d.g||22;
+  if(d.bar)d.L.forEach((n,i)=>{o+=`<line class="bar" x1="${p.x+28}" y1="${p.y+40+i*g}" x2="${p.x+w-28}" y2="${p.y+40+i*g}"/>`});
+  d.L.forEach((n,i)=>{o+=`<text x="${p.x+12}" y="${p.y+44+i*g}">${esc(lab(p,d,"L",i,n))}</text>`});
+  d.R.forEach((n,i)=>{o+=`<text x="${p.x+w-12}" y="${p.y+44+i*g}" text-anchor="end">${esc(lab(p,d,"R",i,n))}</text>`});
+  o+='</g>'});
+ st.wires.forEach((wr,i)=>{const a=pinPos(wr.a),b=pinPos(wr.b);if(!a||!b||(wr.k===PLUG&&!showPlug))return;const dx=Math.max(50,Math.hypot(b.x-a.x,b.y-a.y)/3);
+  const d=`M${a.x} ${a.y} C${a.x+a.ux*dx} ${a.y+a.uy*dx} ${b.x+b.ux*dx} ${b.y+b.uy*dx} ${b.x} ${b.y}`;const on=sel&&sel.k==='w'&&sel.i===i;
+  o+=(wr.k===PLUG?`<path class="wire plug${on?' wsel':''}" d="${d}" stroke="var(--mute)"/>`:`<path class="case" d="${d}"/><path class="wire${on?' wsel':''}" d="${d}" stroke="${hex(wr.c)}"/>`)+`<path class="hit" data-wire="${i}" d="${d}"><title>${esc(wr.c)} ${esc(wr.k||'')}</title></path>`;
+  // DuPont ends: a small black housing at each pin
+  if((wr.k||'').startsWith('DuPont'))[a,b].forEach(q=>{const hz=q.ux!==0,W=hz?14:8,H=hz?8:14;o+=`<rect x="${q.x+q.ux*15-W/2}" y="${q.y+q.uy*15-H/2}" width="${W}" height="${H}" rx="1.5" fill="#222" pointer-events="none"/>`})});
+ st.parts.forEach(p=>{const d=DEF[p.type];[['L',d.L],['R',d.R]].forEach(([s,arr])=>arr.forEach((n,i)=>{const k=`${p.id}.${s}${i}`,q=pinPos(k);
+  o+=`<circle class="pin${pend===k?' on':used.has(k)?' used':''}" data-pin="${k}" cx="${q.x}" cy="${q.y}" r="${d.g?5:6.5}"><title>${esc(p.label)} · ${esc(n)}</title></circle>`}))});
+ svg.innerHTML=o;
+ const ps=sel&&sel.k==='p'?part(sel.id):null;$('lab').disabled=!ps;$('lab').value=ps?ps.label:'';$('lab').placeholder=sel&&sel.k==='w'?'wire selected':'select a part';
+ $('del').disabled=!sel;$('rot').disabled=!ps;
+ // plug panel: only for two-column parts that sit across a breadboard's centre gap
+ const canPlug=!!ps&&PLUGGABLE.includes(ps.type);$('plugp').hidden=!canPlug;
+ if(canPlug){const bbs=st.parts.filter(p=>p.type.startsWith('bb')),cur=$('pbb').value;
+  $('pbb').innerHTML=bbs.length?bbs.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join(''):'<option value="">add a breadboard first</option>';
+  if(bbs.some(p=>p.id===cur))$('pbb').value=cur}
+ $('kind').value=sel&&sel.k==='w'&&st.wires[sel.i]?.k||kind;
+ document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===col)));
+ const nm=k=>{const q=pinPos(k);return q?`${q.p.label} · ${q.name}`:'?'};
+ $('list').value=st.wires.length?st.wires.map((w,i)=>`${i+1}. ${nm(w.a)}  ->  ${nm(w.b)}  [${w.c}${w.k?', '+w.k:''}]`).join('\n'):'(no wires yet)';
+ if(document.activeElement!==$('notes'))$('notes').value=st.notes||'';
+}
+
+function save(){
+ try{localStorage.setItem('wiring-board',JSON.stringify(st))}catch(e){}
+ clearTimeout(saveT);if(!db){$('status').textContent='Not saved for Claude: copy the wire list below';return}
+ $('status').textContent='Saving…';
+ saveT=setTimeout(()=>{db.doc('board/current').set({...st,updated:new Date().toISOString()}).then(()=>{$('status').textContent='Saved. Claude can read it'}).catch(e=>{$('status').textContent='Not saved ('+(e&&e.code||'error')+'): copy the wire list below'})},700);
+}
+const change=()=>{render();save()};
+
+// ---- pointer: pins make wires, parts drag, wires select
+const pt=e=>{const m=svg.getScreenCTM().inverse();return{x:e.clientX*m.a+e.clientY*m.c+m.e,y:e.clientX*m.b+e.clientY*m.d+m.f}};
+svg.addEventListener('pointerdown',e=>{
+ const pin=e.target.closest('[data-pin]'),hit=e.target.closest('[data-wire]'),g=e.target.closest('[data-part]');
+ if(pin){const k=pin.dataset.pin;
+  if(!pend)pend=k;else if(pend===k)pend=null;
+  else{snap();st.wires.push({a:pend,b:k,c:col,k:kind});pend=null;sel={k:'w',i:st.wires.length-1};change();return}
+  render();return}
+ if(hit){sel={k:'w',i:+hit.dataset.wire};pend=null;render();return}
+ if(g){const p=part(g.dataset.part);sel={k:'p',id:p.id};const q=pt(e);drag={p,dx:q.x-p.x,dy:q.y-p.y,moved:false};svg.setPointerCapture(e.pointerId);render();return}
+ // empty background: drag to pan the workspace
+ sel=null;pend=null;pan={x:e.clientX,y:e.clientY,l:board.scrollLeft,t:board.scrollTop};svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';render();
+});
+let pan=null;
+svg.addEventListener('pointermove',e=>{if(pan){board.scrollLeft=pan.l-(e.clientX-pan.x);board.scrollTop=pan.t-(e.clientY-pan.y);return}
+ if(!drag)return;const q=pt(e);
+ if(!drag.moved){snap();drag.moved=true}
+ drag.p.x=Math.max(0,Math.min(4000-DEF[drag.p.type].w,Math.round((q.x-drag.dx)/10)*10));drag.p.y=Math.max(0,Math.min(3400-size(drag.p).h,Math.round((q.y-drag.dy)/10)*10));render()});
+svg.addEventListener('pointerup',()=>{if(drag&&drag.moved)save();drag=null;pan=null;svg.style.cursor=''});
+
+// ---- toolbar
+$('ptype').innerHTML=Object.entries(DEF).filter(([k])=>k!=='teensy').map(([k,d])=>`<option value="${k}">${esc(d.t)}</option>`).join('')+'<option value="teensy">Teensy 4.1</option>';
+$('add').onclick=()=>{snap();const t=$('ptype').value,id='p'+(st.next++);const n=st.parts.filter(p=>p.type===t).length+1;
+ const sc=document.querySelector('.board');st.parts.push({id,type:t,x:Math.min(3800,Math.round((sc.scrollLeft+300)/z)),y:Math.max(0,Math.min(3400-size({type:t}).h,Math.round((sc.scrollTop+120)/z))),label:DEF[t].t+(n>1?' '+n:'')});sel={k:'p',id};change()};
+COLS.forEach(([n,h])=>{const b=document.createElement('button');b.className='sw';b.dataset.c=n;b.style.background=h;b.title=n;b.setAttribute('aria-label',n+' wire');
+ b.onclick=()=>{col=n;if(sel&&sel.k==='w'){snap();st.wires[sel.i].c=n;change()}else render()};$('cols').appendChild(b)});
+$('kind').innerHTML=KINDS.map(k=>`<option>${esc(k)}</option>`).join('');
+$('kind').onchange=()=>{const v=$('kind').value;if(sel&&sel.k==='w'){snap();st.wires[sel.i].k=v;change()}else{kind=v}};
+$('lab').addEventListener('focus',snap);
+$('lab').addEventListener('input',()=>{const p=sel&&sel.k==='p'&&part(sel.id);if(p){p.label=$('lab').value||DEF[p.type].t;render();save()}});
+const del=()=>{if(!sel)return;snap();
+ if(sel.k==='w')st.wires.splice(sel.i,1);else{const id=sel.id;st.parts=st.parts.filter(p=>p.id!==id);st.wires=st.wires.filter(w=>!w.a.startsWith(id+'.')&&!w.b.startsWith(id+'.'))}
+ sel=null;change()};
+$('del').onclick=del;
+$('showplug').onchange=()=>{showPlug=$('showplug').checked;render()};
+// ---- versions: frozen snapshots in db collection "versions" (v1, v2, ...); the working drawing stays in board/current
+let vers=[],armT=null;const vnum=id=>+String(id).slice(1)||0;
+const loadVers=async()=>{if(!db)return;try{const q=await db.collection('versions').get();
+ vers=q.docs.map(s=>({id:s.id,...JSON.parse(JSON.stringify(s.data()||{}))})).sort((a,b)=>vnum(a.id)-vnum(b.id));
+ $('ver').innerHTML=vers.length?vers.map(v=>`<option value="${esc(v.id)}">${esc(v.name||v.id)}</option>`).join(''):'<option value="">none saved</option>'}catch(e){}};
+$('vsave').onclick=async()=>{if(!db){$('status').textContent='Versions need the database';return}
+ const n=Math.max(0,...vers.map(v=>vnum(v.id)))+1,id='v'+n;
+ try{await db.collection('versions').doc(id).set({...JSON.parse(JSON.stringify(st)),name:`${id} · ${new Date().toLocaleDateString()}`,saved:new Date().toISOString()});
+  await loadVers();$('ver').value=id;$('status').textContent='Saved as '+id}catch(e){$('status').textContent='Version not saved ('+(e&&e.code||'error')+')'}};
+// opening a version replaces the working drawing, so it asks for a second click
+$('vload').onclick=()=>{const v=vers.find(x=>x.id===$('ver').value);if(!v)return;
+ if(!armT){$('vload').textContent='Replace current drawing?';armT=setTimeout(()=>{armT=null;$('vload').textContent='Open'},4000);return}
+ clearTimeout(armT);armT=null;$('vload').textContent='Open';
+ snap();st={parts:JSON.parse(JSON.stringify(v.parts||[])),wires:JSON.parse(JSON.stringify(v.wires||[])),notes:v.notes||'',next:v.next||99};sel=null;pend=null;change();$('status').textContent='Opened '+v.id+' (Undo goes back)'};
+$('rot').onclick=()=>{const p=sel&&sel.k==='p'&&part(sel.id);if(!p)return;snap();p.r=((p.r||0)+90)%360;change()};
+// plug a part across the centre gap: left pins go into the a-e halves, right pins into the f-j halves, one row per pin
+const unplug=id=>{st.wires=st.wires.filter(w=>!(w.k===PLUG&&w.a.startsWith(id+'.')))};
+$('pgo').onclick=()=>{const p=sel&&sel.k==='p'&&part(sel.id),bb=part($('pbb').value);
+ if(!p||!bb){$('status').textContent='Add a breadboard first';return}
+ const d=DEF[p.type],B=DEF[bb.type],n=d.L.length,r0=Math.max(1,Math.round(+$('prow').value||1)),rot=$('prot').checked;
+ const hole=(r,h)=>{const s=h==='a-e'?'L':'R',i=B[s].indexOf(`${r} ${h}`);return i<0?null:`${bb.id}.${s}${i}`};
+ if(!hole(r0+n-1,'a-e')){$('status').textContent=`Doesn't fit: ${bb.label} has no row ${r0+n-1}`;return}
+ snap();unplug(p.id);
+ for(let i=0;i<n;i++){const r=rot?r0+n-1-i:r0+i;
+  st.wires.push({a:`${p.id}.L${i}`,b:hole(r,rot?'f-j':'a-e'),c:'grey',k:PLUG},{a:`${p.id}.R${i}`,b:hole(r,rot?'a-e':'f-j'),c:'grey',k:PLUG})}
+ change()};
+$('punp').onclick=()=>{const p=sel&&sel.k==='p'&&part(sel.id);if(!p)return;snap();unplug(p.id);change()};
+// zoom scales the drawing's on-screen size; the viewBox stays 4000 x 3400, so pointer maths is unchanged
+let z=1;const board=document.querySelector('.board');
+const zoom=f=>{const cx=(board.scrollLeft+board.clientWidth/2)/z,cy=(board.scrollTop+board.clientHeight/2)/z;
+ z=Math.min(3,Math.max(.15,Math.round(f*100)/100));svg.style.width=4000*z+'px';svg.style.height=3400*z+'px';svg.style.backgroundSize=20*z+'px '+20*z+'px';
+ board.scrollLeft=cx*z-board.clientWidth/2;board.scrollTop=cy*z-board.clientHeight/2;$('zl').textContent=Math.round(z*100)+'%'};
+$('zi').onclick=()=>zoom(z*1.25);$('zo').onclick=()=>zoom(z/1.25);$('zf').onclick=()=>zoom(Math.min(board.clientWidth/4000,board.clientHeight/3400));
+board.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zoom(e.deltaY<0?z*1.1:z/1.1)},{passive:false});
+$('undo').onclick=()=>{const s=hist.pop();if(!s)return;st=JSON.parse(s);sel=null;pend=null;change()};
+$('notes').addEventListener('input',()=>{st.notes=$('notes').value;save()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+ if(e.key==='Escape'){pend=null;sel=null;render()}
+ if(e.key==='r'||e.key==='R')$('rot').click();
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del()}
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
+
+// ---- load: database first, then this browser's copy, else the starting layout
+try{const s=localStorage.getItem('wiring-board');if(s)st=JSON.parse(s)}catch(e){}
+render();
+(async()=>{
+ const d=await (window.claude?.use?.('db')??Promise.resolve(null)).catch(()=>null);
+ if(!d){$('status').textContent='Not saved for Claude here: copy the wire list below';return}
+ db=d;const tm=setTimeout(()=>{$('status').textContent='Database is slow; your drawing still saves when it answers'},10000);
+ try{const snapD=await db.doc('board/current').get();clearTimeout(tm);
+  // snapshot data is frozen: deep-copy it so parts and wires can be edited
+  if(snapD.exists){const v=JSON.parse(JSON.stringify(snapD.data()||{}));if(Array.isArray(v.parts)){st={parts:v.parts,wires:v.wires||[],notes:v.notes||'',next:v.next||99}}}
+  $('status').textContent=snapD.exists?'Loaded. Changes save automatically':'Ready. Changes save automatically';render();loadVers();
+ }catch(e){clearTimeout(tm);$('status').textContent='Could not load the saved drawing ('+(e&&e.code||'error')+')'}
+})();
+}
+</script>
