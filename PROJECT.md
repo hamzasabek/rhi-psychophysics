@@ -556,7 +556,16 @@ Keep it — it's genuinely useful for the C23 vibration motors and for indicator
 
 Both servo families accept 4.8–6.0 V, so one 5.0 V rail serves both. That's slightly below the PDI's optimum (you lose a little speed) and slightly above the ES9257's nominal (widely reported as fine). Start with one 5 V rail; revisit only if measurements demand it.
 
-Four coreless servos accelerating together draw large current spikes. Put **1000 µF** of low-ESR bulk capacitance right at the servo connectors, plus 100 nF ceramics. A brownout mid-trial isn't a crash you'd notice — it's a servo arriving late on one tap, quietly corrupting your data.
+Four coreless servos accelerating together draw large current spikes. A brownout mid-trial isn't a crash you'd notice — it's a servo arriving late on one tap, quietly corrupting your data. Capacitance sits at three levels, each closest to the current it serves:
+
+| Where | Capacitor | Job |
+|---|---|---|
+| Each servo plug, across red/brown (×4) | 470 µF 16 V electrolytic | Local reservoir for that servo's own start-up spike, before the wire's resistance and inductance get in the way |
+| 12P servo bus, across +5 V and GND | 1000 µF 25 V low-ESR + 100 nF ceramic | Shared reservoir when several servos move together; the ceramic catches the fast noise the motors send back |
+| 4P supply input, across +5 V and GND | 1000 µF 25 V low-ESR + 100 nF ceramic | Smooths the PSU lead before it reaches the bus |
+| 74AHCT125 pin 14 (VCC) to the nearest GND rail hole, legs as short as possible | 100 nF ceramic | Decouples the buffer's switching spikes so its 5 V output edges stay clean. The most important ceramic |
+
+Electrolytics go + to +5 V (the stripe marks −). Ceramics have no polarity. A higher voltage rating than 16 V is always fine. The 1000 µF 50 V parts and one 100 nF are kept as spares.
 
 ## 2.7 Logic levels and sensor protection
 
@@ -630,7 +639,8 @@ Measure on arrival (lux app): monitor brightness; film transmission and reflecti
 |---|---|---|---|
 | 5 V / 6 A regulated PSU (or 6 A UBEC) | 1 | €15–25 | Servo power, separate from the Teensy |
 | 74AHCT125 quad level shifter, DIP | 2 | €1 | 3.3 V → 5 V servo signals (one spare) |
-| 1000 µF 16 V low-ESR electrolytic | 2 | €1 | Bulk capacitance at the servo rail |
+| 1000 µF ≥ 16 V low-ESR electrolytic | 2 | €1 | Bulk capacitance at the 12P bus and 4P input (§2.6) |
+| 470 µF ≥ 16 V electrolytic | 4 | €1 | Local reservoir at each servo plug (§2.6) |
 | 100 nF ceramic capacitor | 10 | €1 | Decoupling |
 | BAT85 or 1N5817 Schottky diode | 10 | €2 | Piezo clamping |
 | 1 MΩ resistor | 10 | €1 | Piezo bleed |
