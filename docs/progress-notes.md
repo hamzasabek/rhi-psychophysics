@@ -698,3 +698,13 @@ each part before adding the next, so a fault shows at the step that caused it.
 Afterwards, record what was installed (supply model, capacitor places,
 pulldowns) so that `hardware/BOM.md`, `geometry.md` (wiring) and PROJECT.md 2.7
 can be updated, and close the issues that are fixed.
+
+**2026-12-01: electronics installed.** The 74AHCT125 and the capacitors are in.
+All four servos then shook hard until the Teensy GND wire was moved to hole A11
+of the Teensy breadboard; the first place gave no real ground. The EMAX buzz
+that remains comes from the servo itself (hunting under load and the edge of
+its dead band), not the wiring: `bench-issues.md` section 0 and issue 3.
+`site-calibration.md` step 1 now nudges each AIM to a quiet pulse. Still to do
+from the plan above: record the supply and the 5 V under load, the HOME and
+small-step tests (issues 2 and 4), the laser-pointer check at a quiet pulse,
+and 50 Hz against 100 Hz for the EMAX before PROJECT.md 2.8 changes.

@@ -32,6 +32,15 @@ unticked in `hardware/BOM.md`, and either one alone can cause all three:
 Then repeat issues 2, 3 and 4. Whatever is still there is mechanical or
 software, and the fixes below apply.
 
+**Found (2026-12-01), after the 74AHCT125 and the capacitors went in.** All
+four servos shook hard and bobbed up and down quickly, worse than before; the
+bench supply's CC light stayed off. Four servos moving together point to a
+part they all share, and the cause was the ground: the Teensy GND wire did not
+make a real ground connection. Moved to hole A11 on the Teensy breadboard
+(beside a Teensy GND pin), the shaking stopped. The EMAX buzz that remained is
+issue 3. Still to record from this list: the supply (item 1) and the 5 V at
+the connectors while both arms move.
+
 **A cheap measuring tool for issues 2, 3 and 4: a laser pointer.** Tape a
 laser pointer along the link and let it shine on a wall about 2 m away. At
 2 m, 1 degree moves the spot about 35 mm, so a 5 us step on the PDI (about
@@ -165,7 +174,33 @@ appeared, the arm was never asked to move.
 **Seen (2026-11-26).** The EMAX buzzes and shakes, and sometimes does not
 stop shaking until it is given another command.
 
-**Status.** Open.
+**Status.** Testing.
+
+**Found (2026-12-01), with the ground fixed (section 0).** The PDIs, on the
+same chip, supply and ground, are quiet, so what is left belongs to the EMAX:
+- With the horn removed it is silent; with the horn on it buzzes; pushed by
+  hand it buzzes loudly. Buzzing when pushed is normal (the servo drives hard
+  to get back). Buzzing with only the light horn is hunting across the gear
+  play: the horn's inertia carries the shaft past the target and back.
+- It is not a lack of torque. Worked example with an assumed 50 g link and
+  tube, centre of mass mid-link at 5.6 cm: 50 g x 5.6 cm = 280 g cm =
+  0.28 kg cm, about 11 % of the 2.5 kg cm stall torque. Weigh the real link.
+- The buzz depends on the pulse: a 10 us move stops it in some ranges. Those
+  pulses sit on the edge of the servo's dead band, where its position reading
+  flips between two neighbouring values (the 1200 us spot of Step 3.1 is one).
+- At 50 Hz it buzzes less than at 100 Hz: a digital servo corrects once per
+  pulse, so it pushes half as often. Not yet compared at a quiet pulse.
+
+**Fix in use:** at each AIM, nudge the distal 5 us at a time until it is quiet
+(`site-calibration.md` section 5, step 1). At the EMAX's 0.095 deg per us on
+the 112 mm link, 5 us moves the tip about 0.9 mm and 10 us about 1.9 mm, small
+against a pen dot. The present AIMs are not re-checked: issue 1 moves them to
+about 1330-1570 us and both hands are taught again then.
+
+**Still open:** whether the laser dot moves at a quiet pulse (if it does, try
+points 3 and a light rubber-band preload that keeps the gears on one side of
+their play); 50 Hz against 100 Hz at a quiet pulse, before PROJECT.md 2.8 and
+the code change rate; whether both EMAXes behave the same.
 
 **Probable causes:**
 - Power or signal (section 0). A misread pulse width makes a digital servo

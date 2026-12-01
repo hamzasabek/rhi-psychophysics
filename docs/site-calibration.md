@@ -143,7 +143,10 @@ For each site, 1 to 5:
 
 1. **Aim.** With the proximal well up (`u` lifts it to level), move the
    distal with `a` / `d` until the tube is directly above the dot. Look from
-   the side AND from above.
+   the side AND from above. Then listen: if the EMAX buzzes while holding,
+   the pulse sits on the edge of its dead band (`bench-issues.md` issue 3).
+   Nudge `a` / `d` at the 5 us step until it is quiet, at most 10 us (about
+   1.9 mm at the tip), and check the tube is still over the dot.
 2. **Approach.** Lower the proximal with `s`, at the 30 us step while the tube
    is far away, then at 10 us and finally 5 us (`z` / `x` change the step).
 3. **Contact criterion** (the same for every experimenter): lay a thin strip of
