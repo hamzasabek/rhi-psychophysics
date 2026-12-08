@@ -480,6 +480,16 @@ Git history so far, mapped to the roadmap in `PROJECT.md` Part 5:
 | `a93e843` | Step 3.1 closed: `wip/servo-characterisation` merged into `main` |
 | `9391816` | Step 3.2 (started, branch `wip/arm-geometry`): `arm_jog` experiment |
 | `8b57315` | Step 3.2: arm site-angle figures |
+| `94c7c89` to `7204424` | Step 3.2: bench plan, proximal ZERO (1830 us) and distal start pulses, `arm_jog` caps |
+| `654836c` to `8d60cfe` | Step 3.2: `arm_jog` key mode, `arm_taps`, sites taught by contact (D6 withdrawn) |
+| `4826bcf` to `ccd93fc` | Step 3.2: corrected link length and pin plan, bench issues, electronics install plan |
+| `af5d4c7` to `fc28320` | Electronics install (74AHCT125, capacitors, ground fix), wiring drawings v1 to v3, PulseView session |
+| `259b98a` | Distal servo changes: EMAX ES9257 -> Savox SH-0257MG (D2) |
+| `5f6c361` | Step 3.3 (started, branch `wip/servo-driver`, on top of `wip/arm-geometry`): `config.h`, `ServoDriver`; analyser acceptance pending |
+
+Branches (2026-12-08): `main` holds Groups 1-2 and Step 3.1. Step 3.2 lives
+on `wip/arm-geometry` until the Savox is taught and the ink test passes; then
+it and `wip/servo-driver` merge into `main`.
 
 **How Step 2.3 was closed out (2026-10-20).**
 

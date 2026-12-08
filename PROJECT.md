@@ -1798,7 +1798,7 @@ Terms used above, in plain language.
 
 - [x] **Group 1** — Foundations (4) — `v0.1.0`
 - [x] **Group 2** — Timing core (4) — `v0.2.0`
-- [ ] **Group 3** — One arm (6)
+- [ ] **Group 3** — One arm (6) — 3.1 done; 3.2 waits for the Savox (re-teach, ink test); 3.3 code done, analyser acceptance pending; 3.4–3.6 not started (2026-12-08)
 - [ ] **Group 4** — Calibration (4)
 - [ ] **Group 5** — Two arms and asynchrony ⭐ (3)
 - [ ] **Group 6** — The full experiment (11)
