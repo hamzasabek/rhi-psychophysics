@@ -1175,35 +1175,32 @@ constexpr uint8_t N_SITES = 5;
 //    analyser: pins sharing a FlexPWM submodule are forced to share a
 //    frequency, so changing one silently changes the other.
 // Pin plan from §2.8: arm 0 = real hand (down arm), arm 1 = rubber hand (top arm).
-constexpr uint8_t PIN_ARM0_PROX = 2;   // PDI-4409MG — makes the tap
-constexpr uint8_t PIN_ARM0_DIST = 9;   // ES9257     — selects the site
-constexpr uint8_t PIN_ARM1_PROX = 3;   // pins 2 and 3 share one submodule (333 Hz)
-constexpr uint8_t PIN_ARM1_DIST = 6;   // pins 6 and 9 share another (100 Hz)
+constexpr uint8_t N_JOINTS = 2;
+constexpr uint8_t PROX = 0, DIST = 1;   // joint indices for the [arm][joint] tables
+constexpr uint8_t PIN[N_ARMS][N_JOINTS] = {{2, 9},    // arm 0: PDI on 2, distal on 9
+                                           {3, 6}};   // arm 1: PDI on 3, distal on 6
+// pins 2 and 3 share one submodule (333 Hz), pins 6 and 9 another (100 Hz)
 
 // ---- PWM settings ---------------------------------------------------------
-constexpr uint32_t PWM_HZ_PROX = 333;  // PDI is rated for 330 Hz
-constexpr uint32_t PWM_HZ_DIST = 100;  // EMAX buzzes at 200 Hz and above (Step 3.1)
-constexpr uint8_t  PWM_BITS    = 14;   // 16384 steps per frame
+constexpr uint32_t PWM_HZ[N_JOINTS] = {333, 100};  // PDI rated 330 Hz; distal 100 Hz until
+                                                   // Step 3.1 is repeated on the Savox
+constexpr uint8_t  PWM_BITS = 14;                  // 16384 steps per frame
 
 // ---- Pulse limits, from Steps 3.1 and 3.2 (docs/geometry.md) ---------------
-constexpr uint16_t PROX_PULSE_MIN_US = 600;    // floor, inside the 500-2500 us measured
-constexpr uint16_t PROX_PULSE_MAX_US = 1830;   // ZERO: link level, never commanded above
-constexpr uint16_t DIST_PULSE_MIN_US = 900;    // EMAX operating range 900-1900 us
-constexpr uint16_t DIST_PULSE_MAX_US[N_ARMS] = {1860, 1900};   // each arm's distal ZERO
-
-// ---- Mechanical safety limits (degrees) -----------------------------------
-// The servo will refuse to go outside these no matter what is commanded.
-constexpr float PROX_MIN_DEG = -20.0f, PROX_MAX_DEG = 60.0f;
-constexpr float DIST_MIN_DEG = -45.0f, DIST_MAX_DEG = 45.0f;
+// Every request is clamped into [min, max]. Proximal: floor 600 us, ceiling
+// 1830 us = ZERO (link level, never commanded above). Distal: the EMAX's
+// numbers until the Savox is characterised and its horns refitted.
+constexpr uint16_t PULSE_MIN_US[N_ARMS][N_JOINTS] = {{600, 900}, {600, 900}};
+constexpr uint16_t PULSE_MAX_US[N_ARMS][N_JOINTS] = {{1830, 1860}, {1830, 1900}};
 
 }  // namespace cfg
 ```
 
-`src/ServoDriver.{h,cpp}` with `set_angle(arm, joint, deg)` (clamped) and `detach_all()`.
+`src/ServoDriver.{h,cpp}` with `set_pulse_us(arm, joint, us)` (clamped; returns the pulse really sent) and `detach_all()`. **Pulses, not degrees** (decided 2026-12-08): an angle depends on where the horn sits on the spline, and every taught number (AIM, CONTACT, ZERO) is a pulse (`docs/geometry.md`). The clamp and the pulse-to-duty arithmetic are pure functions in the header, unit-tested on the PC (`test/test_servo_driver`).
 
-**Acceptance.** Measure the pulse at three commanded angles on the logic analyser; measured matches computed within 10 µs. An out-of-range command moves to the limit, not past it. **Do this with the arm unbolted** so a software error can't wreck the mechanism.
+**Acceptance.** Measure the pulse at three commanded pulse widths on the logic analyser; measured matches commanded within 10 µs. An out-of-range command moves to the limit, not past it. **Do this with the arm unbolted** so a software error can't wreck the mechanism.
 
-**Commit.** `feat(firmware): add servo driver with per-timer pwm and angle limits`
+**Commit.** `feat(firmware): add servo driver with per-timer pwm and pulse limits`
 
 ---
 

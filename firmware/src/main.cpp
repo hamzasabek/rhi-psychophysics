@@ -21,6 +21,7 @@
 
 #include <Arduino.h>   // the framework: declares setup() and loop(), and Serial
 #include "HostLink.h"  // our module that talks to the host PC over USB
+#include "ServoDriver.h"  // our module that owns the four servo pins (Step 3.3)
 
 // ---- The modules this program is made of ----------------------------------
 
@@ -29,10 +30,15 @@
 // the program runs (CLAUDE.md rule 3). Only this file touches it.
 HostLink host;
 
+// The one ServoDriver. It holds no state; begin() sets up the PWM pins.
+// RobotArm (Step 3.5) will be the only module that asks it for pulses.
+ServoDriver servos;
+
 // ---------------------------------------------------------------------------
 // setup(): runs once, at power-up or after a reset.
 // ---------------------------------------------------------------------------
 void setup() {
+  servos.begin(); // first: servo pins held LOW (no pulses) as early as possible
   host.begin();   // open the USB serial link to the host PC
 }
 
