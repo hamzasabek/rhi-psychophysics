@@ -708,3 +708,19 @@ its dead band), not the wiring: `bench-issues.md` section 0 and issue 3.
 from the plan above: record the supply and the 5 V under load, the HOME and
 small-step tests (issues 2 and 4), the laser-pointer check at a quiet pulse,
 and 50 Hz against 100 Hz for the EMAX before PROJECT.md 2.8 changes.
+
+**2026-12-08: the distal servo changes.** The as-built wiring is recorded
+(`hardware/wiring/v3-as-built.json`). The 5 V rail dips to 4.8 V under load
+while the EMAXes buzz, and the buzz is the EMAX hunting across its plastic gear
+play (`bench-issues.md` issue 3). Decision: replace both EMAXes with the Savox
+SH-0257MG (PROJECT.md 2.1 and D2). When they arrive:
+1. Step 3.1 on one Savox: pulse range, centre, dead band, and 100 Hz against
+   333 Hz (buzz, heat, drift). Record in `servo-characterisation.md`.
+2. A new distal bracket: the Savox is 22.8 x 12.0 x 25.4 mm, the EMAX was
+   34.95 x 30.1 x 14.9 mm.
+3. Fit the horns at the new ZERO, then teach both hands again and run the ink
+   test (Step 3.2 acceptance; the `bench-issues.md` issue 1 refit at the same
+   time).
+4. The 5 V under load again, with the supply settings written down.
+Meanwhile Step 3.3 (servo driver) goes ahead: it only needs the pins, the
+rates and the pulse limits, which live in `config.h` and change in one place.

@@ -380,7 +380,7 @@ Download these early. Fitting our analysis pipeline to *their* responses validat
 | # | Deviation | Reason | Date |
 |---|---|---|---|
 | D1 | Teensy 4.1 + FlexPWM instead of the original undocumented controller | Original software unpublished; we need a documented, reproducible implementation | |
-| D2 | JX PDI-4409MG + EMAX ES9257 instead of Hitec HS-7950TH | Availability and cost; equivalence shown by timing validation | |
+| D2 | JX PDI-4409MG (proximal) + Savox SH-0257MG (distal) instead of Hitec HS-7950TH. The distal was first an EMAX ES9257, replaced 2026-12-08: its plastic gears hunt and buzz under the link's load (`docs/bench-issues.md` issue 3) | Availability and cost; equivalence shown by timing validation | 2026-12-08 |
 | D3 | Piezo/FSR contact sensing instead of fibre-optic | Cost; equivalent timing function | |
 | D4 | Tap produced by proximal joint only; distal joint selects site between taps | Makes the tap stroke identical at every site — see §2.2 | |
 | D5 | White-pixel noise reflected by a beam splitter (monitor + half-silvered plate) instead of head-mounted display noise. The projector is the fallback | Equipment available and cheap; avoids the projector's moving shadow and USB display link; requires independent calibration of noise levels — see §1.8 | 2026-11-22 |
@@ -412,7 +412,21 @@ Download these early. Fitting our analysis pipeline to *their* responses validat
 | **Working frequency** | **1520 µs centre / 330 Hz** |
 | Size / weight | 40.5 × 20.3 × 28 mm / 44.5 g |
 
-**EMAX ES9257** — manufacturer specifications:
+**Savox SH-0257MG** — distal servo from 2026-12-08, replacing the EMAX below. Retailer specifications (no official datasheet found):
+
+| | |
+|---|---|
+| Type | digital, metal gears |
+| Voltage | 4.8–6.0 V |
+| Speed | 0.13 s/60° @ 4.8 V · 0.09 s/60° @ 6.0 V |
+| Stall torque | 1.8 kg·cm @ 4.8 V · 2.2 kg·cm @ 6.0 V |
+| Dead band | not published: measure in Step 3.1 |
+| Working frequency | not published: measure in Step 3.1 |
+| Size / weight | 22.8 × 12.0 × 25.4 mm / 14 g |
+
+Why it replaced the EMAX: metal gears leave less play for the motor to hunt across, and it runs on the same 5 V rail. Its torque is lower than the EMAX's, but the distal load was estimated at about 0.28 kg·cm (`docs/bench-issues.md` issue 3), well inside 1.8 kg·cm. Its smaller body needs a new distal bracket.
+
+**EMAX ES9257** (distal until 2026-12-08, kept for the record) — manufacturer specifications:
 
 | | |
 |---|---|
@@ -603,6 +617,8 @@ Two Teensy specifics that will bite you if unplanned:
 | top (arm index 1) | rubber | pin 3, 333 Hz | pin 6, 100 Hz |
 
 Pins 2 and 3 are the A and B channels of one FlexPWM submodule, and pins 6 and 9 of another, so the PDIs and the EMAXes can run at different rates. Expected on the analyser: a 3.00 ms period on pins 2 and 3, 10.0 ms on pins 6 and 9. Details in `docs/geometry.md`.
+
+The distal servo becomes the Savox SH-0257MG (D2). Pins 6 and 9 stay at 100 Hz until Step 3.1 is repeated on the Savox; if it runs quietly at 333 Hz, both timers can share that rate.
 
 ---
 

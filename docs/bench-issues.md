@@ -41,6 +41,11 @@ make a real ground connection. Moved to hole A11 on the Teensy breadboard
 issue 3. Still to record from this list: the supply (item 1) and the 5 V at
 the connectors while both arms move.
 
+**Measured (2026-12-08).** Lowest reading at the 12P with both arms moving:
+4.8 V, the bottom of both servos' rated range, with the EMAXes buzzing. Still
+to record: the supply's set voltage and current limit, and the same reading
+with the Savox fitted.
+
 **A cheap measuring tool for issues 2, 3 and 4: a laser pointer.** Tape a
 laser pointer along the link and let it shine on a wall about 2 m away. At
 2 m, 1 degree moves the spot about 35 mm, so a 5 us step on the PDI (about
@@ -174,7 +179,9 @@ appeared, the arm was never asked to move.
 **Seen (2026-11-26).** The EMAX buzzes and shakes, and sometimes does not
 stop shaking until it is given another command.
 
-**Status.** Testing.
+**Status.** Decided 2026-12-08: point 6, the last resort. Both EMAXes are
+replaced by the Savox SH-0257MG (metal gears, 4.8-6.0 V; PROJECT.md 2.1 and
+D2). The notes below stay as the record of why.
 
 **Found (2026-12-01), with the ground fixed (section 0).** The PDIs, on the
 same chip, supply and ground, are quiet, so what is left belongs to the EMAX:

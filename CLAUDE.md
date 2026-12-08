@@ -8,7 +8,8 @@ in it turns out to be wrong, update the document as part of the same change.
 
 - Teensy 4.1 (3.3 V logic, pins are NOT 5 V tolerant)
 - 2x JX PDI-4409MG on the proximal joints - these MAKE the tap, timing-critical
-- 2x EMAX ES9257 on the distal joints - these SELECT the site, not timing-critical
+- 2x Savox SH-0257MG on the distal joints (replaced the EMAX ES9257 on
+  2026-12-08) - these SELECT the site, not timing-critical
 - Acer C120 pico projector for visual noise (USB display, 854x480)
 - PCA9685 reserved for non-timing-critical outputs only
 

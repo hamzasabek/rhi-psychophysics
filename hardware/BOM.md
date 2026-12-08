@@ -8,7 +8,10 @@ matter for reproducibility.
 
 - [x] Teensy 4.1
 - [x] JX PDI-4409MG x2
-- [x] EMAX ES9257 x2
+- [x] EMAX ES9257 x2 (replaced on the distal joints, see below)
+- [ ] Savox SH-0257MG x3 (2 + 1 spare) - distal joints from 2026-12-08, PROJECT.md
+      D2. Check the label: SH-0257MG, SH-0257MG+ and SH-0257MGP are sold under
+      one name and differ slightly. Arrival test = Step 3.1 on one servo.
 - [x] PCA9685
 - [x] Acer C120 projector
 
