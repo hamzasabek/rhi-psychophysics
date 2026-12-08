@@ -21,6 +21,18 @@
 //        "Are you there?"  <seq> is any number the host chooses; the Teensy
 //        will echo it back, so the host can match a reply to its request.
 //
+//    SERVO <arm> <joint> <us>
+//        Bench command (Step 3.3): send one servo a pulse of <us>
+//        microseconds, repeated every PWM frame until changed.
+//          <arm>   0 = down arm (real hand), 1 = top arm (rubber hand)
+//          <joint> prox or dist (lower case)
+//          <us>    0 .. 65535; the firmware clamps it to that servo's safe
+//                  range in config.h, so no request can pass the limits
+//        Example: SERVO 0 prox 1500
+//        Single spaces, digits only, nothing after <us>. It talks to the
+//        ServoDriver directly, bypassing RobotArm: for bench checks only,
+//        never while a trial is running.
+//
 //  EVENTS / REPLIES  (Teensy -> host)
 //  ----------------------------------
 //    PONG <seq> t_us=<n>
@@ -28,9 +40,20 @@
 //        Teensy's current clock reading in microseconds: a uint32 from
 //        micros(), so 0 .. 4294967295, wrapping to 0 every ~71.6 minutes.
 //
+//    SENT <arm> <joint> <us> t_us=<n>
+//        Reply to SERVO. <arm> and <joint> as sent. <us> is the pulse REALLY
+//        sent, after clamping: SERVO 0 prox 2000 replies SENT 0 prox 1830
+//        (the proximal's level ceiling). <n> is the Teensy clock when the new
+//        pulse was handed to the PWM hardware; the servo sees it from the
+//        next frame on, up to one frame later (3.0 ms at 333 Hz, 10 ms at
+//        100 Hz).
+//
 //    ERR <msg>
 //        Something went wrong (e.g. an unrecognised command). <msg> is a
 //        short human-readable description. The Teensy always stays running.
+//        For SERVO: "ERR SERVO needs <arm> prox|dist <us>, e.g. SERVO 0 prox
+//        1500" for a malformed line, "ERR no such servo: <args>" for an arm
+//        other than 0 or 1.
 //
 //  As the project grows, every new command and reply gets added HERE first,
 //  and only then implemented. The contract leads; the code follows.

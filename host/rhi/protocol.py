@@ -9,7 +9,9 @@ testable with plain string literals and no hardware (see tests/test_protocol.py)
 Current grammar (one message per line, plain ASCII, ended by '\n'):
 
     Host  -> Teensy:   PING <seq>
+    Host  -> Teensy:   SERVO <arm> <joint> <us>     (bench command, Step 3.3)
     Teensy -> Host:    PONG <seq> t_us=<n>
+    Teensy -> Host:    SENT <arm> <joint> <us> t_us=<n>
     Teensy -> Host:    ERR <msg>
 
 If protocol.h changes, this file and its tests must change in the same commit.
@@ -46,6 +48,23 @@ MAX_LINE_CHARS = 127
 # ---------------------------------------------------------------------------
 _PONG_PATTERN = re.compile(r"PONG (\d+) t_us=(\d+)", re.ASCII)
 
+# The shape of a SENT line, the reply to SERVO (protocol.h):
+#
+#   SENT          the literal verb
+#   (\d+)         group 1: the arm, 0 or 1
+#   (prox|dist)   group 2: the joint word, lower case
+#   (\d+)         group 3: the pulse REALLY sent, after clamping, in us
+#    t_us=(\d+)   group 4: Teensy clock when the pulse reached the PWM hardware
+#
+# Example: "SENT 0 prox 1830 t_us=48213377" -> ("0", "prox", "1830", "48213377")
+_SENT_PATTERN = re.compile(r"SENT (\d+) (prox|dist) (\d+) t_us=(\d+)", re.ASCII)
+
+# The joint words SERVO and SENT use, in one place.
+JOINTS = ("prox", "dist")
+
+# A SERVO pulse is a uint16_t in the firmware: 0 .. 65535 us.
+MAX_PULSE_US = 65535
+
 
 class ProtocolError(ValueError):
     """A line arrived that does not follow the contract in protocol.h.
@@ -75,9 +94,24 @@ class Err:
     msg: str  # human-readable description, e.g. "unknown command: PING7"
 
 
-# A received message is exactly one of these. `Pong | Err` reads as
-# "a Pong or an Err"; the type checker then insists callers handle both.
-Message = Pong | Err
+@dataclass(frozen=True)
+class Sent:
+    """The Teensy's reply to SERVO: which servo, and the pulse really sent.
+
+    `us` can differ from the pulse requested: the firmware clamps every
+    request to that servo's safe range (firmware/src/config.h). Comparing the
+    two is how the host notices a clamp.
+    """
+
+    arm: int  # 0 = down arm (real hand), 1 = top arm (rubber hand)
+    joint: str  # "prox" or "dist"
+    us: int  # the pulse width sent, after clamping, in microseconds
+    t_us: int  # Teensy clock (micros()) when the pulse reached the PWM hardware
+
+
+# A received message is exactly one of these. `Pong | Sent | Err` reads as
+# "a Pong, a Sent or an Err"; the type checker then insists callers handle all.
+Message = Pong | Sent | Err
 
 
 def format_ping(seq: int) -> str:
@@ -98,8 +132,29 @@ def format_ping(seq: int) -> str:
     return f"PING {seq}\n"  # verb, one space, number, newline - as protocol.h
 
 
+def format_servo(arm: int, joint: str, us: int) -> str:
+    """Build the SERVO bench command: one servo, one pulse width.
+
+    Worked example:
+        format_servo(0, "prox", 1500)  ->  "SERVO 0 prox 1500\\n"
+
+    Refused here, because the firmware's strict parser would refuse them too
+    (firmware/src/parse.h): a negative arm, a joint other than "prox" or
+    "dist", and a pulse outside 0 .. 65535. Whether the arm EXISTS and
+    whether the pulse is SAFE are the firmware's decisions: it answers
+    "ERR no such servo" or clamps, and the Sent reply shows what happened.
+    """
+    if arm < 0:  # the firmware reads digits only
+        raise ValueError(f"arm must be >= 0, got {arm}")
+    if joint not in JOINTS:  # only the two lower-case words
+        raise ValueError(f"joint must be one of {JOINTS}, got {joint!r}")
+    if not 0 <= us <= MAX_PULSE_US:  # a uint16_t in the firmware
+        raise ValueError(f"us must be in 0..{MAX_PULSE_US}, got {us}")
+    return f"SERVO {arm} {joint} {us}\n"  # single spaces, as protocol.h
+
+
 def parse_line(line: str) -> Message:
-    """Turn one line received from the Teensy into a Pong or an Err.
+    """Turn one line received from the Teensy into a Pong, a Sent or an Err.
 
     Trailing '\\r' and '\\n' are stripped first, so it does not matter whether
     the caller already removed the line ending (Teensy's Serial.println sends
@@ -126,6 +181,18 @@ def parse_line(line: str) -> Message:
         if t_us >= TEENSY_CLOCK_WRAP_US:  # a uint32 can never be this big
             raise ProtocolError(f"t_us out of 32-bit range: {text!r}")
         return Pong(seq=seq, t_us=t_us)
+
+    match = _SENT_PATTERN.fullmatch(text)  # None unless the WHOLE line fits
+    if match is not None:  # it is a well-formed SENT
+        t_us = int(match.group(4))  # "48213377" -> 48213377
+        if t_us >= TEENSY_CLOCK_WRAP_US:  # a uint32 can never be this big
+            raise ProtocolError(f"t_us out of 32-bit range: {text!r}")
+        return Sent(
+            arm=int(match.group(1)),  # "0"    -> 0
+            joint=match.group(2),  # "prox" stays "prox"
+            us=int(match.group(3)),  # "1830" -> 1830
+            t_us=t_us,
+        )
 
     if text.startswith("ERR "):  # "ERR " + message, exactly as HostLink prints
         return Err(msg=text[4:])  # everything after the 4-character "ERR "

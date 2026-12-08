@@ -6,8 +6,8 @@
 //  to use the module; the actual code lives in HostLink.cpp.
 //
 //  What HostLink does: it watches the USB serial link, assembles incoming
-//  characters into whole lines, recognises commands (currently just PING),
-//  and sends the matching replies. It never blocks.
+//  characters into whole lines, recognises commands (PING, and the bench
+//  command SERVO), and sends the matching replies. It never blocks.
 //
 //  Layer 3 of Step 2.3 hardens the parser against three garbage cases:
 //    - Over-long lines: detected with a flag, reported rather than silently
@@ -20,6 +20,7 @@
 #pragma once
 
 #include <cstddef>   // size_t
+#include "ServoDriver.h"   // SERVO commands are handed to the servo driver
 
 // ---------------------------------------------------------------------------
 // The HostLink class.
@@ -31,6 +32,12 @@
 // ---------------------------------------------------------------------------
 class HostLink {
  public:
+  // HostLink is told which ServoDriver to use when it is created, and keeps
+  // that link for life. `explicit` stops C++ from silently turning a
+  // ServoDriver into a HostLink where one was not meant.
+  // Layers point one way: HostLink may call the driver, never the reverse.
+  explicit HostLink(ServoDriver& servos) : servos_(servos) {}
+
   // Called once at start-up. Opens the serial link.
   void begin();
 
@@ -46,6 +53,10 @@ class HostLink {
   // Handle one complete line of text that has just finished arriving.
   // Pre-condition (guaranteed by poll()): line is non-empty and null-terminated.
   void handle_line(const char* line);
+
+  // The servo driver that SERVO commands go to. A reference (&) always
+  // refers to a real object, never to nothing, and cannot be re-pointed.
+  ServoDriver& servos_;
 
   // The buffer where incoming characters are collected until a newline.
   // 128 bytes total: indices 0-126 hold content; one slot is always kept free

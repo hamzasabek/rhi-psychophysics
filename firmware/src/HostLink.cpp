@@ -28,7 +28,8 @@
 
 #include "HostLink.h"     // our own announcement - must match it
 #include "protocol.h"     // the message contract
-#include "Clock.h"        // clk::now_us() for the PONG timestamp
+#include "Clock.h"        // clk::now_us() for the PONG and SENT timestamps
+#include "parse.h"        // parse::servo_args() reads a SERVO line
 
 #include <Arduino.h>      // Serial, and the framework
 #include <cstring>        // strncmp(), strcmp() - C string comparison helpers
@@ -169,6 +170,47 @@ void HostLink::handle_line(const char* line) {
   // which should fall through to the generic error below.
   if (strcmp(line, "PING") == 0) {
     Serial.println("ERR PING needs a sequence number, e.g. PING 1");
+    return;
+  }
+
+  // -- SERVO <arm> <joint> <us> ---------------------------------------------
+  //
+  // Bench command (protocol.h): one servo, one pulse width. Three outcomes:
+  //   malformed line      -> usage message, nothing moves
+  //   arm does not exist  -> "no such servo", nothing moves
+  //   otherwise           -> pulse sent (clamped), reply SENT with what was sent
+  //
+  // Worked example: line = "SERVO 0 prox 2000"
+  //   strncmp matches "SERVO "             -> args = "0 prox 2000"
+  //   parse::servo_args                    -> arm 0, joint PROX, us 2000
+  //   servos_.set_pulse_us(0, PROX, 2000)  -> clamped to 1830, returns 1830
+  //   output: SENT 0 prox 1830 t_us=48213377
+  //
+  // Bare "SERVO" (no space) is caught too, with the same usage message.
+  if (strncmp(line, "SERVO ", 6) == 0 || strcmp(line, "SERVO") == 0) {
+    uint8_t arm = 0;     // filled in by the parser
+    uint8_t joint = 0;   // cfg::PROX or cfg::DIST
+    uint16_t us = 0;     // the requested pulse width
+    // For bare "SERVO" there is nothing after the verb, so hand the parser
+    // an empty string, which it refuses. Otherwise skip the 6 chars "SERVO ".
+    const char* args = (line[5] == '\0') ? "" : line + 6;
+    if (!parse::servo_args(args, arm, joint, us)) {
+      Serial.println("ERR SERVO needs <arm> prox|dist <us>, e.g. SERVO 0 prox 1500");
+      return;
+    }
+    const uint16_t sent = servos_.set_pulse_us(arm, joint, us);  // 0 = no such servo
+    const uint32_t t_us = clk::now_us();   // read right after the PWM hardware got it
+    if (sent == 0) {
+      Serial.print("ERR no such servo: ");
+      Serial.println(args);              // echo what was asked, e.g. "2 prox 1500"
+      return;
+    }
+    Serial.print("SENT ");
+    Serial.print(static_cast<unsigned>(arm));              // 0 or 1, as a number, not a raw byte
+    Serial.print(joint == cfg::PROX ? " prox " : " dist ");  // the same word that was typed
+    Serial.print(sent);                                    // the pulse really sent
+    Serial.print(" t_us=");
+    Serial.println(t_us);                                  // command time on the Teensy clock
     return;
   }
 

@@ -1198,6 +1198,8 @@ constexpr uint16_t PULSE_MAX_US[N_ARMS][N_JOINTS] = {{1830, 1860}, {1830, 1900}}
 
 `src/ServoDriver.{h,cpp}` with `set_pulse_us(arm, joint, us)` (clamped; returns the pulse really sent) and `detach_all()`. **Pulses, not degrees** (decided 2026-12-08): an angle depends on where the horn sits on the spline, and every taught number (AIM, CONTACT, ZERO) is a pulse (`docs/geometry.md`). The clamp and the pulse-to-duty arithmetic are pure functions in the header, unit-tested on the PC (`test/test_servo_driver`).
 
+For the bench, a `SERVO <arm> <joint> <us>` command (in `protocol.h` and `host/rhi/protocol.py`) reaches the driver from a serial monitor; the reply `SENT` gives the pulse really sent, after clamping. It bypasses RobotArm and is never used during a trial.
+
 **Acceptance.** Measure the pulse at three commanded pulse widths on the logic analyser; measured matches commanded within 10 µs. An out-of-range command moves to the limit, not past it. **Do this with the arm unbolted** so a software error can't wreck the mechanism.
 
 **Commit.** `feat(firmware): add servo driver with per-timer pwm and pulse limits`

@@ -16,7 +16,9 @@ from rhi.protocol import (
     Err,
     Pong,
     ProtocolError,
+    Sent,
     format_ping,
+    format_servo,
     parse_line,
 )
 
@@ -85,6 +87,56 @@ def test_parse_rejects_malformed_pong(line: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# SERVO and its reply SENT (Step 3.3)
+# ---------------------------------------------------------------------------
+
+
+def test_format_servo_matches_contract() -> None:
+    """protocol.h: `SERVO <arm> <joint> <us>`, single spaces, one line."""
+    assert format_servo(0, "prox", 1500) == "SERVO 0 prox 1500\n"
+    assert format_servo(1, "dist", 1450) == "SERVO 1 dist 1450\n"
+
+
+@pytest.mark.parametrize(
+    ("arm", "joint", "us"),
+    [
+        (-1, "prox", 1500),  # the firmware reads digits only
+        (0, "PROX", 1500),  # joint words are lower case
+        (0, "elbow", 1500),  # not a joint
+        (0, "prox", -5),  # a uint16_t is never negative
+        (0, "prox", 65536),  # one past what a uint16_t can hold
+    ],
+)
+def test_format_servo_refuses_bad_args(arm: int, joint: str, us: int) -> None:
+    """Fail on the host, with a clear message, rather than as an ERR later."""
+    with pytest.raises(ValueError):
+        format_servo(arm, joint, us)
+
+
+def test_parse_sent_shows_the_clamp() -> None:
+    """SERVO 0 prox 2000 is clamped to the level ceiling, 1830 us."""
+    assert parse_line("SENT 0 prox 1830 t_us=48213377\r\n") == Sent(
+        arm=0, joint="prox", us=1830, t_us=48213377
+    )
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "SENT 0 prox 1830",  # timestamp missing
+        "SENT 0 PROX 1830 t_us=5",  # joint words are lower case
+        "SENT 0 elbow 1830 t_us=5",  # not a joint
+        "SENT 0  prox 1830 t_us=5",  # two spaces
+        "SENT 0 prox 1830 t_us=4294967296",  # 2**32: past a uint32
+    ],
+)
+def test_parse_rejects_malformed_sent(line: str) -> None:
+    """Half-right is wrong, for SENT as for PONG."""
+    with pytest.raises(ProtocolError):
+        parse_line(line)
+
+
+# ---------------------------------------------------------------------------
 # Teensy -> Host: ERR
 # ---------------------------------------------------------------------------
 
@@ -99,6 +151,12 @@ def test_parse_rejects_malformed_pong(line: str) -> None:
             "PING needs a sequence number, e.g. PING 1",
         ),
         ("ERR unknown command: PING7", "unknown command: PING7"),
+        # The two SERVO errors (Step 3.3).
+        (
+            "ERR SERVO needs <arm> prox|dist <us>, e.g. SERVO 0 prox 1500",
+            "SERVO needs <arm> prox|dist <us>, e.g. SERVO 0 prox 1500",
+        ),
+        ("ERR no such servo: 2 prox 1500", "no such servo: 2 prox 1500"),
     ],
 )
 def test_parse_firmware_err_messages(line: str, msg: str) -> None:

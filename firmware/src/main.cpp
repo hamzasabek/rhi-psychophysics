@@ -25,14 +25,16 @@
 
 // ---- The modules this program is made of ----------------------------------
 
+// The one ServoDriver. It holds no state; begin() sets up the PWM pins.
+// RobotArm (Step 3.5) will move the arms through it; HostLink's bench
+// command SERVO reaches it directly. Declared BEFORE host, because host is
+// handed a reference to it and objects in one file are built in order.
+ServoDriver servos;
+
 // The one HostLink for the whole program. It is created before setup() runs,
 // and its line buffer is part of the object, so nothing is allocated while
 // the program runs (CLAUDE.md rule 3). Only this file touches it.
-HostLink host;
-
-// The one ServoDriver. It holds no state; begin() sets up the PWM pins.
-// RobotArm (Step 3.5) will be the only module that asks it for pulses.
-ServoDriver servos;
+HostLink host(servos);
 
 // ---------------------------------------------------------------------------
 // setup(): runs once, at power-up or after a reset.
