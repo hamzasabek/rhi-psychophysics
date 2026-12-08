@@ -1,0 +1,1126 @@
+{
+ "next": 50,
+ "notes": "v3 AS BUILT (installed 2026-12-01, confirmed by hand 2026-12-08).\nSignal path, each channel: Teensy pin -> 74AHCT125 input (10k pulldown to GND) -> chip output -> 1k -> servo signal.\nTeensy 2->1A/1Y->Down PDI; 9->2A/2Y->Down EMAX; 3->3A/3Y->Top PDI; 6->4A/4Y->Top EMAX.\n74AHCT125 on the big breadboard rows 10-16 (pin 1 at a-e 10), VCC pin 14 to +5 V, 100nF across pin 14 and GND.\nGROUND: Teensy GND pin next to pin 13 (Teensy breadboard hole A11) -> Teensy breadboard - rail -> big breadboard - rail -> 12P. The first place (GND pin by pin 0) gave no real ground: all four servos shook until the wire moved (docs/bench-issues.md section 0).\nLogic analyser on the chip inputs (3.3 V) until its 5 V tolerance is checked; its GND on the Teensy breadboard - rail.\nCAPACITORS: 470uF 16V at every servo plug (x4); 1000uF 25V + 100nF at the 12P; 1000uF 25V + 100nF at the 4P; 100nF at the chip.\nStill from the photos, not rechecked: 12P bottom bridges (1-5 and 6-11), servo GND leads reaching the 12P directly. DC-DC buck not wired.\nSTOCK, not in the drawing: 1000uF 50V x2, 100nF x1, 74AHCT125 x4, BAT85 x10, piezo DP024 x5, 1Mohm x10, 1k / 10k / 22k / 47k / 100k, FSR402 x2, TEPT4400 x10 - for the sensor step.",
+ "parts": [
+  {
+   "id": "p1",
+   "label": "Teensy 4.1",
+   "r": 90,
+   "type": "teensy",
+   "x": 1483,
+   "y": 1225
+  },
+  {
+   "id": "p18",
+   "label": "Teensy breadboard (400)",
+   "r": 270,
+   "type": "bbhalf",
+   "x": 1473,
+   "y": 1537
+  },
+  {
+   "id": "p19",
+   "label": "Big breadboard (830)",
+   "r": 180,
+   "type": "bbfull",
+   "x": 759,
+   "y": 1407
+  },
+  {
+   "id": "p20",
+   "label": "1k 1Y (pin 2)",
+   "r": 0,
+   "type": "res",
+   "x": 536,
+   "y": 1179
+  },
+  {
+   "id": "p21",
+   "label": "1k 3Y (pin 3)",
+   "r": 0,
+   "type": "res",
+   "x": 536,
+   "y": 1336
+  },
+  {
+   "id": "p22",
+   "label": "1k 4Y (pin 6)",
+   "r": 0,
+   "type": "res",
+   "x": 536,
+   "y": 1694
+  },
+  {
+   "id": "p23",
+   "label": "1k 2Y (pin 9)",
+   "r": 0,
+   "type": "res",
+   "x": 536,
+   "y": 1515
+  },
+  {
+   "id": "p24",
+   "label": "Logic analyser (WeAct)",
+   "r": 0,
+   "type": "la",
+   "x": 883,
+   "y": 2830
+  },
+  {
+   "id": "p4",
+   "label": "Down PDI (real, proximal)",
+   "r": 270,
+   "type": "servo",
+   "x": 20,
+   "y": 1992
+  },
+  {
+   "id": "p5",
+   "label": "Down EMAX (real, distal)",
+   "r": 270,
+   "type": "servo",
+   "x": 20,
+   "y": 1672
+  },
+  {
+   "id": "p6",
+   "label": "Top PDI (rubber, proximal)",
+   "r": 270,
+   "type": "servo",
+   "x": 20,
+   "y": 792
+  },
+  {
+   "id": "p7",
+   "label": "Top EMAX (rubber, distal)",
+   "r": 270,
+   "type": "servo",
+   "x": 20,
+   "y": 472
+  },
+  {
+   "id": "p25",
+   "label": "470uF 16V Down PDI",
+   "r": 270,
+   "type": "cap",
+   "x": 213,
+   "y": 2046
+  },
+  {
+   "id": "p26",
+   "label": "470uF 16V Down EMAX",
+   "r": 270,
+   "type": "cap",
+   "x": 250,
+   "y": 1750
+  },
+  {
+   "id": "p16",
+   "label": "Terminal 12P",
+   "r": 0,
+   "type": "tb12",
+   "x": 878,
+   "y": 487
+  },
+  {
+   "id": "p27",
+   "label": "Terminal 4P",
+   "r": 180,
+   "type": "tb4",
+   "x": 1582,
+   "y": 955
+  },
+  {
+   "id": "p28",
+   "label": "1000uF 25V at 4P",
+   "r": 0,
+   "type": "cap",
+   "x": 1413,
+   "y": 446
+  },
+  {
+   "id": "p29",
+   "label": "100nF ceramic at 4P",
+   "r": 0,
+   "type": "cap",
+   "x": 1413,
+   "y": 590
+  },
+  {
+   "id": "p30",
+   "label": "1000uF 25V at 12P",
+   "r": 0,
+   "type": "cap",
+   "x": 629,
+   "y": 62
+  },
+  {
+   "id": "p2",
+   "label": "Bench PSU (NICE-POWER)",
+   "r": 90,
+   "type": "psu",
+   "x": 1628,
+   "y": 259
+  },
+  {
+   "id": "p8",
+   "label": "DC-DC buck (not wired)",
+   "r": 270,
+   "type": "psu",
+   "x": 1948,
+   "y": 611
+  },
+  {
+   "id": "p31",
+   "label": "Mini breadboard (170)",
+   "r": 270,
+   "type": "bbmini",
+   "x": 1337,
+   "y": 2394
+  },
+  {
+   "id": "p3",
+   "label": "74AHCT125",
+   "r": 270,
+   "type": "ahct",
+   "x": 1215,
+   "y": 2772
+  },
+  {
+   "id": "p40",
+   "label": "100nF ceramic at 12P",
+   "type": "cap",
+   "x": 640,
+   "y": 240
+  },
+  {
+   "id": "p43",
+   "label": "470uF 16V Top PDI",
+   "r": 270,
+   "type": "cap",
+   "x": 250,
+   "y": 870
+  },
+  {
+   "id": "p44",
+   "label": "470uF 16V Top EMAX",
+   "r": 270,
+   "type": "cap",
+   "x": 250,
+   "y": 550
+  },
+  {
+   "id": "p45",
+   "label": "10k pulldown 1A",
+   "r": 0,
+   "type": "res",
+   "x": 1019,
+   "y": 2115
+  },
+  {
+   "id": "p46",
+   "label": "10k pulldown 2A",
+   "r": 0,
+   "type": "res",
+   "x": 1019,
+   "y": 2073
+  },
+  {
+   "id": "p47",
+   "label": "10k pulldown 3A",
+   "r": 0,
+   "type": "res",
+   "x": 549,
+   "y": 2059
+  },
+  {
+   "id": "p48",
+   "label": "10k pulldown 4A",
+   "r": 0,
+   "type": "res",
+   "x": 549,
+   "y": 2101
+  },
+  {
+   "id": "p49",
+   "label": "100nF at chip",
+   "r": 0,
+   "type": "cap",
+   "x": 389,
+   "y": 2129
+  }
+ ],
+ "updated": "2026-12-08T16:00:00.000Z",
+ "wires": [
+  {
+   "a": "p1.L0",
+   "b": "p18.R26",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R0",
+   "b": "p18.L26",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L1",
+   "b": "p18.R25",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R1",
+   "b": "p18.L25",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L2",
+   "b": "p18.R24",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R2",
+   "b": "p18.L24",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L3",
+   "b": "p18.R23",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R3",
+   "b": "p18.L23",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L4",
+   "b": "p18.R22",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R4",
+   "b": "p18.L22",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L5",
+   "b": "p18.R21",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R5",
+   "b": "p18.L21",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L6",
+   "b": "p18.R20",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R6",
+   "b": "p18.L20",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L7",
+   "b": "p18.R19",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R7",
+   "b": "p18.L19",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L8",
+   "b": "p18.R18",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R8",
+   "b": "p18.L18",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L9",
+   "b": "p18.R17",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R9",
+   "b": "p18.L17",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L10",
+   "b": "p18.R16",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R10",
+   "b": "p18.L16",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L11",
+   "b": "p18.R15",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R11",
+   "b": "p18.L15",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L12",
+   "b": "p18.R14",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R12",
+   "b": "p18.L14",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L13",
+   "b": "p18.R13",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R13",
+   "b": "p18.L13",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L14",
+   "b": "p18.R12",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R14",
+   "b": "p18.L12",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L15",
+   "b": "p18.R11",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R15",
+   "b": "p18.L11",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L16",
+   "b": "p18.R10",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R16",
+   "b": "p18.L10",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L17",
+   "b": "p18.R9",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R17",
+   "b": "p18.L9",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L18",
+   "b": "p18.R8",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R18",
+   "b": "p18.L8",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L19",
+   "b": "p18.R7",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R19",
+   "b": "p18.L7",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L20",
+   "b": "p18.R6",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R20",
+   "b": "p18.L6",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L21",
+   "b": "p18.R5",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R21",
+   "b": "p18.L5",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L22",
+   "b": "p18.R4",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R22",
+   "b": "p18.L4",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.L23",
+   "b": "p18.R3",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p1.R23",
+   "b": "p18.L3",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p18.L12",
+   "b": "p18.R1",
+   "c": "black",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p18.R1",
+   "b": "p19.L1",
+   "c": "blue",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p24.L0",
+   "b": "p18.R1",
+   "c": "red",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p18.R23",
+   "b": "p19.L12",
+   "c": "orange",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p20.L0",
+   "b": "p19.L58",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p20.R0",
+   "b": "p19.R61",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p19.R61",
+   "b": "p4.L0",
+   "c": "orange",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p24.L1",
+   "b": "p19.L12",
+   "c": "yellow",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p18.R22",
+   "b": "p19.R16",
+   "c": "orange",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p21.L0",
+   "b": "p19.L50",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p21.R0",
+   "b": "p19.R54",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p19.R54",
+   "b": "p6.L0",
+   "c": "orange",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p24.L2",
+   "b": "p19.R16",
+   "c": "purple",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p18.R19",
+   "b": "p19.R13",
+   "c": "yellow",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p22.L0",
+   "b": "p19.L33",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p22.R0",
+   "b": "p19.R37",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p19.R37",
+   "b": "p7.L0",
+   "c": "yellow",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p24.L3",
+   "b": "p19.R13",
+   "c": "green",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p18.R16",
+   "b": "p19.L15",
+   "c": "yellow",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p23.L0",
+   "b": "p19.L42",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p23.R0",
+   "b": "p19.R46",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p19.R46",
+   "b": "p5.L0",
+   "c": "yellow",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p24.L4",
+   "b": "p19.L15",
+   "c": "blue",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L0",
+   "b": "p4.L1",
+   "c": "red",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L6",
+   "b": "p4.L2",
+   "c": "blue",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L1",
+   "b": "p5.L1",
+   "c": "red",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L7",
+   "b": "p5.L2",
+   "c": "blue",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L2",
+   "b": "p6.L1",
+   "c": "red",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L8",
+   "b": "p6.L2",
+   "c": "blue",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L3",
+   "b": "p7.L1",
+   "c": "red",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p16.L9",
+   "b": "p7.L2",
+   "c": "blue",
+   "k": "DuPont M-F"
+  },
+  {
+   "a": "p2.R0",
+   "b": "p27.L1",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p2.R1",
+   "b": "p27.L2",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p28.L0",
+   "b": "p27.R1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p28.R0",
+   "b": "p27.R2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p29.L0",
+   "b": "p27.R1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p29.R0",
+   "b": "p27.R2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p27.R1",
+   "b": "p16.L4",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p27.R2",
+   "b": "p16.L5",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p30.L0",
+   "b": "p16.L4",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p30.R0",
+   "b": "p16.L5",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p16.R0",
+   "b": "p16.R1",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R1",
+   "b": "p16.R2",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R2",
+   "b": "p16.R3",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R3",
+   "b": "p16.R4",
+   "c": "red",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R5",
+   "b": "p16.R6",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R6",
+   "b": "p16.R7",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R7",
+   "b": "p16.R8",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R8",
+   "b": "p16.R9",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p16.R9",
+   "b": "p16.R10",
+   "c": "black",
+   "k": "Other"
+  },
+  {
+   "a": "p25.L0",
+   "b": "p4.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p25.R0",
+   "b": "p4.L2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p26.L0",
+   "b": "p5.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p26.R0",
+   "b": "p5.L2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p40.L0",
+   "b": "p16.L4",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p40.R0",
+   "b": "p16.L5",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p43.L0",
+   "b": "p6.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p43.R0",
+   "b": "p6.L2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p44.L0",
+   "b": "p7.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p44.R0",
+   "b": "p7.L2",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p3.L0",
+   "b": "p19.L11",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R0",
+   "b": "p19.R11",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L1",
+   "b": "p19.L12",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R1",
+   "b": "p19.R12",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L2",
+   "b": "p19.L13",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R2",
+   "b": "p19.R13",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L3",
+   "b": "p19.L14",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R3",
+   "b": "p19.R14",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L4",
+   "b": "p19.L15",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R4",
+   "b": "p19.R15",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L5",
+   "b": "p19.L16",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R5",
+   "b": "p19.R16",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.L6",
+   "b": "p19.L17",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p3.R6",
+   "b": "p19.R17",
+   "c": "grey",
+   "k": "Plugged into breadboard"
+  },
+  {
+   "a": "p19.L13",
+   "b": "p19.L58",
+   "c": "white",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.L16",
+   "b": "p19.L42",
+   "c": "white",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.R17",
+   "b": "p19.L50",
+   "c": "white",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.R14",
+   "b": "p19.L33",
+   "c": "white",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p16.L4",
+   "b": "p19.R0",
+   "c": "red",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p16.L5",
+   "b": "p19.L1",
+   "c": "black",
+   "k": "DuPont M-M"
+  },
+  {
+   "a": "p19.L1",
+   "b": "p19.R1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.R11",
+   "b": "p19.R0",
+   "c": "red",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.L11",
+   "b": "p19.L1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.L14",
+   "b": "p19.L1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.L17",
+   "b": "p19.L1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.R12",
+   "b": "p19.R1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p19.R15",
+   "b": "p19.R1",
+   "c": "black",
+   "k": "Solid core jumper"
+  },
+  {
+   "a": "p45.L0",
+   "b": "p19.L12",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p45.R0",
+   "b": "p19.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p46.L0",
+   "b": "p19.L15",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p46.R0",
+   "b": "p19.L1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p47.L0",
+   "b": "p19.R16",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p47.R0",
+   "b": "p19.R1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p48.L0",
+   "b": "p19.R13",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p48.R0",
+   "b": "p19.R1",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p49.L0",
+   "b": "p19.R11",
+   "c": "grey",
+   "k": "Component leg"
+  },
+  {
+   "a": "p49.R0",
+   "b": "p19.R1",
+   "c": "grey",
+   "k": "Component leg"
+  }
+ ]
+}

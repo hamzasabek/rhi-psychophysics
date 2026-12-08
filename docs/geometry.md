@@ -32,7 +32,9 @@ Base position relative to hand:
 | down | proximal | PDI-4409MG | 2 | 333 Hz |
 | down | distal | EMAX ES9257 | 9 | 100 Hz |
 
-Each signal goes through a 1 kohm resistor until the 74AHCT125 arrives. Pins 2
+Each signal goes through the 74AHCT125 (3.3 V in, 5 V out, 10 kohm pulldown on
+each input), then a 1 kohm resistor to the servo; as built in
+`hardware/wiring/v3-as-built.json`. Pins 2
 and 3 are the A and B channels of one hardware PWM timer, and pins 6 and 9 are
 the A and B channels of another (read from the pin table in the Teensy core).
 Pins on one timer share a frequency, so the PDIs can run at 333 Hz and the
