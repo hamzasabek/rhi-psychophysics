@@ -346,7 +346,7 @@ Proportion of "yes" per asynchrony per noise condition; two-way repeated-measure
 
 Goodness of fit: Nagelkerke R², normalised by its maximum. Model comparison: AIC and BIC summed across participants, 95% CIs from 10 000 bootstrap resamples.
 
-**Published data:** CEM22 https://osf.io/zu2h6/ · C23 https://osf.io/qjf5h
+**Published data:** CEM22 https://osf.io/n7atw/ · C23 https://osf.io/qjf5h
 
 Download these early. Fitting our analysis pipeline to *their* responses validates the modelling code before our hardware exists, separating "is my model right" from "is my rig right".
 
